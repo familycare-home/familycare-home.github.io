@@ -25,6 +25,7 @@ const HealthScreen = lazy(() => import('./features/health/HealthScreen').then((m
 const InviteScreen = lazy(() => import('./features/family/InviteScreen').then((module) => ({ default: module.InviteScreen })))
 const JoinScreen = lazy(() => import('./features/family/JoinScreen').then((module) => ({ default: module.JoinScreen })))
 const BackupScreen = lazy(() => import('./features/settings/BackupScreen').then((module) => ({ default: module.BackupScreen })))
+const GuideScreen = lazy(() => import('./features/settings/GuideScreen').then((module) => ({ default: module.GuideScreen })))
 const AISettings = lazy(() => import('./features/settings/AISettings').then((module) => ({ default: module.AISettings })))
 const RecoveryScreen = lazy(() => import('./features/recovery/RecoveryScreen').then((module) => ({ default: module.RecoveryScreen })))
 const BatchScreen = lazy(() => import('./features/review/BatchScreen').then((module) => ({ default: module.BatchScreen })))
@@ -81,6 +82,7 @@ function MoreScreen({ canEdit }: { canEdit: boolean }) {
         {canEdit && <Link className="min-h-touch underline" to="/members">Family members</Link>}
         {canEdit && <Link className="min-h-touch underline" to="/invite">Invite member</Link>}
         <Link className="min-h-touch underline" to="/backup">Encrypted backup</Link>
+        <Link className="min-h-touch underline" to="/guide">FamilyCare guide</Link>
         {canEdit && <Link className="min-h-touch underline" to="/ai">AI settings</Link>}
       </nav>
     </section>
@@ -207,6 +209,7 @@ export function App() {
                 <Route path="/members" element={<EditorOnly canEdit={canEdit}><MembersScreen /></EditorOnly>} />
                 <Route path="/join/:box" element={<JoinScreen onUnlocked={() => setUnlocked(true)} />} />
                 <Route path="/backup" element={<BackupScreen />} />
+                <Route path="/guide" element={<GuideScreen />} />
                 <Route path="/ai" element={<EditorOnly canEdit={canEdit}><AISettings /></EditorOnly>} />
                 <Route
                   path="/conflict"

@@ -1,7 +1,7 @@
 # Progress
-Current task: P12.2
+Current task: P12.5
 Last updated: 2026-12-11
-Next exact step: Add a concise in-app guide covering adding/reviewing records, invitations, lost-phone response, and recovery; verify those steps are discoverable from More.
+Next exact step: Owner must complete P12.5 on two real devices with editor/viewer, offline, conflict, recovery, and repository-rotation checks; rotation remains incompatible with the fixed-vault decision.
 
 ## Current plan
 1. Audit P12 release-hardening claims and correct any missing evidence or implementation.
@@ -94,7 +94,7 @@ Next exact step: Add a concise in-app guide covering adding/reviewing records, i
 | P12.1 | DONE | Added a desktop/mobile privacy e2e covering synthetic health data in request bodies, IndexedDB, local/session storage, URLs, cookies, console, and outbound host allowlisting. `npm.cmd run check`: 92 tests passed; serial Playwright: 31 passed, 1 desktop-only gesture skip. | dc84b9d |
 | P12.2 | DONE | Removed unused papaparse, added weekly npm and GitHub Actions Dependabot updates, and verified the committed lockfile with `npm.cmd ci`. `npm.cmd audit --audit-level=high` reports 0 high/critical and 4 moderate transitive Workbox glob/minimatch advisories. `npm.cmd run check`: 92 tests passed. | 93e52fa |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
-| P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
+| P12.4 | DONE | Added a More-linked in-app guide for adding/reviewing, invites, lost-phone token revocation, and recovery. Axe scan includes the guide; full serial Playwright: 33 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | |
 | P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |
 | P13.1 | DONE | Added AUDIT.md and reran full check/e2e evidence. | |
 | P13.2 | DONE | No implementation failures remained after strict check/e2e. | |

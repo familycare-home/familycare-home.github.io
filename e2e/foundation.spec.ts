@@ -252,7 +252,7 @@ test('passes serious and critical accessibility scans across app screens', async
   await page.getByRole('button', { name: 'Test and save' }).click()
   await expectNoSeriousAxeViolations(page)
 
-  for (const route of ['/home', '/person/new', '/add', '/records', '/more', '/review', '/batch', '/new-person', '/insurance', '/insurance/not-found', '/health', '/invite', '/members', '/backup', '/ai', '/conflict', '/document/not-found']) {
+  for (const route of ['/home', '/person/new', '/add', '/records', '/more', '/review', '/batch', '/new-person', '/insurance', '/insurance/not-found', '/health', '/invite', '/members', '/backup', '/guide', '/ai', '/conflict', '/document/not-found']) {
     if (route !== '/home') await page.goto(`/#${route}`)
     await expect(page.locator('main')).toBeVisible()
     await expectNoSeriousAxeViolations(page)
@@ -265,6 +265,26 @@ test('passes serious and critical accessibility scans across app screens', async
   await page.getByRole('button', { name: 'Unlock' }).click()
   await expect(page.getByRole('button', { name: 'Use regular text' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large')
+})
+
+test('in-app guide covers document review, invites, lost phones, and recovery', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await page.getByRole('link', { name: 'More', exact: true }).first().click()
+  await page.getByRole('link', { name: 'FamilyCare guide' }).click()
+
+  await expect(page.getByRole('heading', { name: 'FamilyCare guide' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Add and review documents' })).toBeVisible()
+  await expect(page.getByText(/Press Confirm to file/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Invite a family member' })).toBeVisible()
+  await expect(page.getByText(/six-word code through separate channels/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'If a phone is lost' })).toBeVisible()
+  await expect(page.getByText(/does not end repository access/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recover on a new device' })).toBeVisible()
+  await expectNoSeriousAxeViolations(page)
 })
 
 test('visitor cannot reach app with no token and wrong token is rejected', async ({ page }) => {
