@@ -115,7 +115,6 @@ test('responsive shell loads without console errors', async ({ page }) => {
 
   await page.screenshot({
     path: `test-results/familycare-${test.info().project.name}.png`,
-    fullPage: true,
   })
 
   expect(consoleErrors).toEqual([])
@@ -154,6 +153,7 @@ test('install guide gives iPhone and Android steps and remembers dismissal', asy
   await page.getByRole('button', { name: 'Test and save' }).click()
   await expect(page.getByRole('heading', { name: 'Install FamilyCare' })).toBeVisible()
   await expectNoSeriousAxeViolations(page)
+  await page.getByRole('heading', { name: 'Install FamilyCare' }).click()
   await expect(page.getByText(/Open FamilyCare in Safari/)).toBeVisible()
   await expect(page.getByText(/Open FamilyCare in Chrome/)).toBeVisible()
   await page.getByRole('button', { name: 'Dismiss install guide' }).click()
@@ -282,6 +282,31 @@ test('visitor cannot reach app with no token and wrong token is rejected', async
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
   await expect(page.getByRole('alert')).toContainText('Token expired or invalid')
+})
+
+test('pulling down from the top syncs the vault on touch screens', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Pull-to-sync is a touch-screen interaction.')
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await expect(page.getByRole('button', { name: 'Sync now' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Synced.' })).toBeVisible()
+
+  let refRequests = 0
+  page.on('request', (request) => {
+    if (request.url().includes('/git/ref/heads/main')) refRequests += 1
+  })
+  await page.evaluate(() => {
+    const main = document.querySelector('main')
+    if (!main) throw new Error('Main app region is missing.')
+    const start = new Touch({ identifier: 1, target: main, clientX: 50, clientY: 100 })
+    const end = new Touch({ identifier: 1, target: main, clientX: 52, clientY: 205 })
+    main.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [start] }))
+    main.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [end], touches: [] }))
+  })
+  await expect.poll(() => refRequests).toBeGreaterThan(0)
 })
 
 test('upload results flow into a confirmed batch group', async ({ page }) => {

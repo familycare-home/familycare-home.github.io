@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { getMeta, setMeta } from '../store/db'
 import { InstallGuide } from './InstallGuide'
 
@@ -25,8 +25,27 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
 }) {
   const [largeText, setLargeText] = useState(false)
   const [preferenceMessage, setPreferenceMessage] = useState('')
+  const pullStart = useRef<{ x: number; y: number } | null>(null)
+  const location = useLocation()
   const visibleNavItems = navItems.filter((item) => canEdit || item.to !== '/add')
   const navColumns = canEdit ? 'grid-cols-5' : 'grid-cols-4'
+
+  function onTouchStart(event: React.TouchEvent<HTMLElement>) {
+    const touch = event.touches[0]
+    pullStart.current = onSync && window.scrollY === 0 && touch
+      ? { x: touch.clientX, y: touch.clientY }
+      : null
+  }
+
+  function onTouchEnd(event: React.TouchEvent<HTMLElement>) {
+    const start = pullStart.current
+    pullStart.current = null
+    const touch = event.changedTouches[0]
+    if (!start || !touch) return
+    const deltaY = touch.clientY - start.y
+    const deltaX = touch.clientX - start.x
+    if (deltaY >= 80 && deltaY > Math.abs(deltaX)) onSync?.()
+  }
 
   useEffect(() => {
     let active = true
@@ -82,14 +101,19 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
         </button>
       </aside>
 
-      <main className="min-h-screen px-4 pb-24 pt-6 md:ml-64 md:px-8 md:pb-8">
+      <main
+        className="min-h-screen px-4 pb-24 pt-6 md:ml-64 md:px-8 md:pb-8"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         <div className="mx-auto max-w-5xl">
           <InstallGuide />
           {onLocked && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 {syncStatus && <p role="status" aria-live="polite" className="text-sm text-muted">{syncStatus}</p>}
-                {onSync && <button type="button" onClick={onSync} className="min-h-touch rounded-lg border border-border bg-surface px-3 py-2 text-sm">Sync now</button>}
+                {onSync && <button type="button" aria-describedby="pull-sync-hint" onClick={onSync} className="min-h-touch rounded-lg border border-border bg-surface px-3 py-2 text-sm">Sync now</button>}
+                {onSync && <span id="pull-sync-hint" className="sr-only">On touchscreens, pull down from the top of the screen to sync.</span>}
                 <button type="button" aria-pressed={largeText} onClick={() => void toggleTextSize()} className="min-h-touch rounded-lg border border-border bg-surface px-3 py-2 text-sm">
                   {largeText ? 'Use regular text' : 'Use larger text'}
                 </button>
@@ -104,7 +128,9 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
             </div>
           )}
           {preferenceMessage && <p role="status" className="mb-3 text-sm text-muted">{preferenceMessage}</p>}
-          <Outlet />
+          <div key={location.key} className="screen-enter">
+            <Outlet />
+          </div>
         </div>
       </main>
 

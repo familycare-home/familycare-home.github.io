@@ -11,6 +11,7 @@ export function HomeScreen() {
   const [people, setPeople] = useState<PersonRecord[]>([])
   const [policies, setPolicies] = useState<PolicyRecord[]>([])
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -25,6 +26,8 @@ export function HomeScreen() {
       setPolicies(records.filter((record): record is PolicyRecord => !!record && !record.deleted && record.kind === 'policy'))
     })().catch((error: unknown) => {
       if (active) setMessage(error instanceof Error ? error.message : 'Could not load family records.')
+    }).finally(() => {
+      if (active) setLoading(false)
     })
     return () => { active = false }
   }, [])
@@ -45,7 +48,12 @@ export function HomeScreen() {
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">FamilyCare</h1>
       {message && <p role="alert">{message}</p>}
-      <Card>
+      {loading ? (
+        <div role="status" aria-label="Loading family records" aria-busy="true" className="space-y-3">
+          <div className="h-28 animate-pulse rounded-xl border border-border bg-surface" />
+          <div className="h-24 animate-pulse rounded-xl border border-border bg-surface" />
+        </div>
+      ) : <Card>
         <div className="space-y-3">
           <h2 className="text-lg font-semibold">Insurance reminders</h2>
           {reminders.length
@@ -53,13 +61,13 @@ export function HomeScreen() {
             : <p className="text-muted">No policy renewals or premium payments due in the next 45 days.</p>}
           {reminders.length > 0 && <Button type="button" onClick={downloadCalendar}>Download reminders (.ics)</Button>}
         </div>
-      </Card>
-      {people.length === 0 ? (
+      </Card>}
+      {!loading && !message && people.length === 0 ? (
         <Card>
           <p className="text-muted">No family profiles yet.</p>
           {getSecrets()?.role === 'editor' && <a className="mt-3 inline-flex min-h-touch items-center font-semibold text-primary" href="#/person/new">Add a person</a>}
         </Card>
-      ) : (
+      ) : !loading && !message && (
         <div className="grid gap-3 sm:grid-cols-2">
           {people.map((person) => (
             <a key={person.id} href={`#/person/${person.id}`}>

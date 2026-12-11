@@ -65,6 +65,29 @@ body {
   background: var(--color-off-white);
 }
 
+.screen-feedback {
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  padding: 0.75rem 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes screen-enter {
+    from {
+      transform: translateY(0.25rem);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .screen-enter {
+    animation: screen-enter 160ms ease-out both;
+  }
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;

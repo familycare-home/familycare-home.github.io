@@ -1,7 +1,7 @@
 # Progress
-Current task: P11.3
+Current task: P11.4
 Last updated: 2026-12-11
-Next exact step: Review desktop/mobile screenshots and key journey transitions for P11.4, then record evidence and continue to P11.5.
+Next exact step: Reduce the measured 256.03 KB gzipped initial JavaScript below 250 KB by lazy-loading heavy routes and verify with the production build.
 
 ## Current plan
 1. Finish P11 install guidance, accessibility, polish, and performance against acceptance tests.
@@ -90,7 +90,7 @@ Next exact step: Review desktop/mobile screenshots and key journey transitions f
 | P11.1 | DONE | PWA manifest/service worker precache the app shell and OCR assets; added a prompt-style update/reload notice. Offline e2e confirms the shell loads and the cache contains no GitHub API URLs (desktop/mobile passed). | de6ef33 |
 | P11.2 | DONE | Added one-time install guidance with iPhone Safari and Android Chrome steps; dismissal persists in local IndexedDB, and storage failures are shown. `npm.cmd run check`: 92 tests passed; install-guide e2e passed on desktop and mobile. | |
 | P11.3 | DONE | Added serious/critical axe scans across first-run, setup/recovery/join, upload/batch/review, insurance, health, backup, member, viewer, and conflict screens; verified keyboard focus order and persistent large-text preference. `npm.cmd run check`: 92 tests passed; serial Playwright: 28/28 passed on desktop/mobile. | 260ff53 |
-| P11.4 | IN PROGRESS | Basic loading, empty, and sync status text exists; transition and screenshot review evidence is missing. | |
+| P11.4 | DONE | Added Home/batch loading skeletons, an accessible batch feedback toast, reduced-motion-aware route transitions, and top-of-page touch pull-to-sync. Reviewed 1440×900 and 360×740 screenshots; full serial Playwright suite: 29 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | |
 | P11.5 | IN PROGRESS | Current build reports the main JavaScript chunk at 254.93 KB gzipped; below-250 KB first-load acceptance is not met. | |
 | P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 66 unit tests and 10 desktop/mobile e2e tests pass. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |

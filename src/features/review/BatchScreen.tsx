@@ -30,8 +30,13 @@ export function BatchScreen() {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Batch review</h1>
-      {message && <p role="status">{message}</p>}
-      {loading && <p role="status">Loading uploaded files...</p>}
+      {message && <p role="status" aria-live="polite" className="screen-feedback">{message}</p>}
+      {loading && (
+        <div role="status" aria-label="Loading uploaded files" aria-busy="true" className="space-y-3">
+          <div className="h-24 animate-pulse rounded-xl border border-border bg-surface" />
+          <div className="h-24 animate-pulse rounded-xl border border-border bg-surface" />
+        </div>
+      )}
       {!loading && files.length === 0 && <p className="text-muted">No files are waiting in this batch.</p>}
       {files.length > 0 && <div className="space-y-4">
         {groupBatchFiles(files).map((group) => (
