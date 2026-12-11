@@ -61,6 +61,10 @@ export async function deleteBlob(path: string): Promise<void> {
   await (await db()).delete('blobs', path)
 }
 
+export async function listBlobPaths(): Promise<string[]> {
+  return (await db()).getAllKeys('blobs')
+}
+
 export async function listOutbox(): Promise<OutboxEntry[]> {
   return (await db()).getAll('outbox')
 }

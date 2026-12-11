@@ -27,7 +27,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.7 | DONE | Refuses iframe embedding and missing `crypto.subtle` before rendering; unit environment guard passed. | |
 | P2.1 | DONE | Added the complete reference vault data model and renewal helpers. Unit typecheck passed. | |
 | P2.2 | DONE | Added encrypted record put/get/list/remove with cache and outbox queue. Unit tests cover round trip, plaintext absence, and deletion. | |
-| P2.3 | IN PROGRESS | 3-line plan: build an in-memory record index from decrypted records; add search helpers and test 500-record performance under 2 seconds. | |
+| P2.3 | DONE | Built an in-memory VaultRecord index with search and person filtering. 500-record test passed under 2 seconds. | |
+| P2.4 | IN PROGRESS | 3-line plan: add person create/edit/delete form; validate required fields and require typing the name to delete. | |
 | P2.1 | TODO | | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
