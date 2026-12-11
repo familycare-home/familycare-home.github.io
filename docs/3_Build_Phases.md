@@ -53,7 +53,7 @@ Rule: `features` may use `store`, `core`, `ui`. `core` imports nothing from the 
 | P1.1 | Copy `bytes.ts`, `crypto.ts`, `classify.ts`, `ai.ts` and `core.test.ts` (Reference 1, 2, 3, 6). The reader files are needed by the test and are wired into the app later | All tests pass |
 | P1.2 | `store/db.ts`: stores `device` (locked box), `blobs` (encrypted cache by path), `outbox`, `meta`. Call `navigator.storage.persist()` | Unit tests with `fake-indexeddb` |
 | P1.3 | `store/session.ts`: holds the unlocked CryptoKey and secrets in memory; `lock()` clears them and all decrypted state | Test: after lock nothing readable remains in the store |
-| P1.4 | First run: choose a passphrase, create a Vault Key, save the box (`token`, `owner`, `repo` empty until P3.2). Lock screen; wrong passphrase message; delay growing after 3 failures | e2e |
+| P1.4 | Verified first screen: Join, Recover, and Owner setup only. No passphrase can be created or app/upload screen opened until GitHub access is verified. Existing verified devices unlock with a passphrase; wrong-passphrase delay grows after 3 failures | e2e: visitor/no token/wrong token |
 | P1.5 | Auto-lock: 5 minutes idle, and when the app has been in the background 5 minutes | Test with fake timers |
 | P1.6 | Passphrase rules: minimum 4 words or 16 characters; offer a random 5-word suggestion from a bundled word list of at least 2000 words | Unit test |
 | P1.7 | Refuse to run if inside an iframe (`window.top !== window`) or if `crypto.subtle` is missing | e2e / unit |
@@ -75,7 +75,7 @@ Rule: `features` may use `store`, `core`, `ui`. `core` imports nothing from the 
 | ID | Do | Done when |
 |---|---|---|
 | P3.1 | Copy `sync.ts` and `sync.test.ts` (Reference 4, 6) | Tests pass |
-| P3.2 | Setup wizard: owner, repo, token; "Test connection" reads the branch and checks that the repo is **private** (`GET /repos/{o}/{r}`); refuses a public repo. Re-asks the passphrase to re-lock the box. If `data/` already has files, send the user to Recover (P4.2) so a second Vault Key is never mixed in | Tests for 401, 404, public repo, empty repo |
+| P3.2 | Fixed-family Owner setup: the build config is `familycare-home/vault-data`; users cannot type/change owner or repo. Owner setup first proves read access and private status, then requires write access before generating the Vault Key and passphrase box. Existing data never accepts a second Vault Key | Tests for no token, 401, 404, public repo, wrong repo, and read-only owner |
 | P3.3 | Pull: `snapshot()`, download only changed `data/r/` blobs, remove deleted ones, store snapshot in `meta` | Test: second pull downloads nothing |
 | P3.4 | Push: take the outbox, call `commit(base, changes)`. Each outbox entry records the blob sha the edit was based on (none for a new file); build `base.files` from those, not from the latest pull; clear outbox only on success | Test: failure keeps the outbox |
 | P3.5 | Offline queue; sync on unlock, on reconnect, after save (wait 3 s to group changes), and a manual button | e2e offline then online |
@@ -90,7 +90,7 @@ Rule: `features` may use `store`, `core`, `ui`. `core` imports nothing from the 
 | ID | Do | Done when |
 |---|---|---|
 | P4.1 | New vault: generate Vault Key, show recovery key, printable sheet, require re-typing two groups | e2e |
-| P4.2 | "Recover": recovery key + repo + token + new passphrase. Verify by decrypting one file before saving | e2e: wrong key rejected |
+| P4.2 | "Recover": recovery key + fixed vault repo + token + new passphrase. First prove the token can read `familycare-home/vault-data`, then decrypt one existing record before saving the re-locked box | e2e: wrong key/wrong repo/wrong token rejected |
 | P4.3 | Change passphrase (re-lock the box) | Test |
 
 ## P5 - Documents
@@ -153,7 +153,7 @@ Rule: `features` may use `store`, `core`, `ui`. `core` imports nothing from the 
 | ID | Do | Done when |
 |---|---|---|
 | P9.1 | Invite: owner pastes the member's token, picks role; app checks it; generates a six-word code from the word list; `lock(secrets, code)`; link = `#/join/<base64url of box JSON>` | Unit round trip |
-| P9.2 | Join: enter code, choose passphrase, save box, remove the fragment with `history.replaceState`, pull | e2e |
+| P9.2 | Join: enter code and passphrase, reject invites for any repo other than `familycare-home/vault-data`, verify the invite token against GitHub, save the box, remove the fragment with `history.replaceState`, and pull | e2e: wrong repo/wrong token rejected |
 | P9.3 | Viewer role hides editing; a 403 on write is handled | e2e |
 | P9.4 | Members screen: a list kept as encrypted records (add a `MemberRecord` type: name, role, date, token expiry date typed by owner); removal steps shown with a link to GitHub tokens | e2e |
 | P9.5 | Rotate key: new Vault Key, re-encrypt every file into **a new empty private repo**, verify every file opens, then switch; print new recovery sheet; other members need new invites | Test: old key opens nothing in new repo |
