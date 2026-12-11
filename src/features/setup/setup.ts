@@ -39,8 +39,9 @@ export async function testConnection(
     throw new SetupError(404, 'The configured family vault repository was not found.')
   }
   if (data.private !== true) throw new SetupError(403, 'The family vault repository must be private.')
-  const read = data.permissions?.pull !== false
+  const read = data.permissions?.pull === true
   const write = data.permissions?.push === true
+  if (!read) throw new SetupError(403, 'The token does not have read access to the family vault.')
   if (requireWrite && !write) throw new SetupError(403, 'Owner setup requires write access.')
   return { private: true, read, write }
 }

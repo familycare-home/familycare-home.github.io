@@ -151,7 +151,7 @@ test('upload results flow into a confirmed batch group', async ({ page }) => {
   await page.getByLabel('Full name').fill('Asha Sharma')
   await page.getByLabel('Relation').fill('Parent')
   await page.getByRole('button', { name: 'Save person' }).click()
-  await page.getByRole('link', { name: 'Add' }).first().click()
+  await page.getByRole('link', { name: 'Add', exact: true }).first().click()
   await expect(page.getByRole('heading', { name: 'Add documents' })).toBeVisible()
   await page.getByLabel('Choose files').setInputFiles({
     name: 'lab-report.txt',
@@ -182,7 +182,7 @@ test('new-person queue groups files and supports create, alias, and skip', async
   await page.getByLabel('Fine-grained token').fill('sample-token')
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
-  await page.getByRole('link', { name: 'Add' }).first().click()
+  await page.getByRole('link', { name: 'Add', exact: true }).first().click()
 
   await page.getByLabel('Choose files').setInputFiles([
     {
@@ -246,7 +246,7 @@ test('reads XLSX data inside ZIP on device and keeps the original archive', asyn
   await page.getByLabel('Fine-grained token').fill('sample-token')
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
-  await page.getByRole('link', { name: 'Add' }).first().click()
+  await page.getByRole('link', { name: 'Add', exact: true }).first().click()
 
   const workbook = new JSZip()
   workbook.file('xl/sharedStrings.xml', '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>Patient: Kiran Patel</t></si><si><t>DOB: 1990-04-03</t></si><si><t>Sex: Male</t></si></sst>')
@@ -303,7 +303,7 @@ test('insurance route saves and reloads an encrypted policy', async ({ page }) =
   await page.getByLabel('Relation').fill('Child')
   await page.getByRole('button', { name: 'Save person' }).click()
 
-  await page.getByRole('link', { name: 'Add' }).first().click()
+  await page.getByRole('link', { name: 'Add', exact: true }).first().click()
   await page.getByLabel('Choose files').setInputFiles({
     name: 'policy-summary.txt',
     mimeType: 'text/plain',
@@ -413,7 +413,7 @@ test('health views file edited labs, filter timelines, manage medications, and p
   await page.getByLabel('Emergency contacts').fill('Ravi Sharma | 555-0100')
   await page.getByRole('button', { name: 'Save person' }).click()
 
-  await page.getByRole('link', { name: 'Add' }).first().click()
+  await page.getByRole('link', { name: 'Add', exact: true }).first().click()
   await page.getByLabel('Choose files').setInputFiles({
     name: 'lab-report.txt',
     mimeType: 'text/plain',
@@ -457,4 +457,93 @@ test('health views file edited labs, filter timelines, manage medications, and p
   await page.getByLabel('Medication end').fill('2026-02-01')
   await page.getByRole('button', { name: 'Save medication' }).click()
   await expect(page.getByText('Example medicine — 5 mg, Once daily')).toBeVisible()
+})
+
+test('invite verifies a member token, pulls the fixed vault, and keeps viewer access read-only', async ({ page, browser }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('owner-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+
+  await page.goto('/#/more')
+  await page.getByRole('link', { name: 'Family members' }).click()
+  await page.getByLabel('New member name').fill('Ravi')
+  await page.getByLabel('New member role').selectOption('viewer')
+  await page.getByLabel('Member token expiry').fill('2027-01-01')
+  await page.getByRole('button', { name: 'Save member' }).click()
+  await expect(page.getByRole('heading', { name: 'Ravi' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'GitHub token settings' })).toBeVisible()
+  await page.getByRole('button', { name: 'Remove member' }).click()
+  await page.getByLabel('Member removal confirmation').fill('Ravi')
+  await page.getByRole('button', { name: 'Remove member record' }).click()
+  await expect(page.getByText('Member record removed. Revoke their GitHub token to end repository access.')).toBeVisible()
+
+  await page.unroute('https://api.github.com/repos/familycare-home/vault-data')
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: false },
+      }),
+    }),
+  )
+  await page.goto('/#/more')
+  await page.getByRole('link', { name: 'Invite member' }).click()
+  await page.getByLabel('Member name').fill('Ravi')
+  await page.getByLabel('Member fine-grained token').fill('viewer-token')
+  await page.getByLabel('Member role').selectOption('viewer')
+  await page.getByRole('button', { name: 'Verify token and generate invite' }).click()
+  await expect(page.getByText('Member token verified for the fixed family vault.')).toBeVisible()
+  const code = await page.locator('strong').innerText()
+  const inviteLink = await page.getByLabel('Share this invite link').inputValue()
+  expect(inviteLink).toContain('#/join/')
+
+  const viewerContext = await browser.newContext()
+  const viewerPage = await viewerContext.newPage()
+  let initialSnapshotFetched = false
+  const viewerApiUrls: string[] = []
+  await viewerPage.route('https://api.github.com/**', async (route) => {
+    const url = route.request().url()
+    viewerApiUrls.push(url)
+    if (url.includes('/git/ref/')) {
+      await route.fulfill({ status: 200, json: { object: { sha: 'commit-sha' } } })
+    } else if (url.includes('/git/commits/')) {
+      await route.fulfill({ status: 200, json: { tree: { sha: 'tree-sha' } } })
+    } else if (url.includes('/git/trees/')) {
+      initialSnapshotFetched = true
+      await route.fulfill({ status: 200, json: { truncated: false, tree: [] } })
+    } else {
+      await route.fulfill({
+        status: 200,
+        json: { full_name: 'familycare-home/vault-data', private: true, permissions: { pull: true, push: false } },
+      })
+    }
+  })
+  await viewerPage.goto(inviteLink)
+  await viewerPage.getByLabel('Six-word code').fill(code)
+  await viewerPage.getByLabel('New passphrase').fill('viewer mango river lantern')
+  await viewerPage.getByRole('button', { name: 'Join vault' }).click()
+  await expect(viewerPage.getByRole('button', { name: 'Lock' })).toBeVisible()
+  expect(initialSnapshotFetched, viewerApiUrls.join('\n')).toBe(true)
+  expect(viewerPage.url()).not.toContain('#/join/')
+  await expect(viewerPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Add', exact: true })).toHaveCount(0)
+  await viewerPage.goto(`${new URL(inviteLink).origin}/#/person/new`)
+  await expect(viewerPage.getByRole('heading', { name: 'Read-only access' })).toBeVisible()
+  await expect(viewerPage.getByRole('button', { name: 'Save person' })).toHaveCount(0)
+  await viewerContext.close()
 })

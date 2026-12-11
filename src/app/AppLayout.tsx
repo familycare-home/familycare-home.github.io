@@ -14,13 +14,15 @@ function toggleTheme() {
   root.dataset.theme = nextTheme
 }
 
-export function AppLayout({ onLocked }: { onLocked?: () => void }) {
+export function AppLayout({ onLocked, canEdit = true }: { onLocked?: () => void; canEdit?: boolean }) {
+  const visibleNavItems = navItems.filter((item) => canEdit || item.to !== '/add')
+  const navColumns = canEdit ? 'grid-cols-5' : 'grid-cols-4'
   return (
     <div className="min-h-screen bg-off-white text-primary">
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-surface p-6 md:block">
         <div className="mb-8 text-xl font-bold">FamilyCare</div>
         <nav className="space-y-2" aria-label="Main navigation">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -61,10 +63,10 @@ export function AppLayout({ onLocked }: { onLocked?: () => void }) {
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 grid h-[72px] grid-cols-5 border-t border-border bg-surface md:hidden"
+        className={`fixed inset-x-0 bottom-0 grid h-[72px] ${navColumns} border-t border-border bg-surface md:hidden`}
         aria-label="Main navigation"
       >
-        {navItems.map((item) => (
+        {visibleNavItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

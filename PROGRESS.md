@@ -1,12 +1,12 @@
 # Progress
-Current task: P9.1
+Current task: P3.5
 Last updated: 2026-12-11
-Next exact step: Audit and complete P9 family member invite, join, member management, and safe key-rotation foundations; keep owner-only gates blocked.
+Next exact step: Replace the app's no-op sync callback with the real fixed-vault sync flow, then test save, reconnect, manual sync, and conflict preservation.
 
 ## Current plan
-1. Complete P8 health views and verify timelines, lab review, medications, and print output.
-2. Audit P9 family access and improve any missing acceptance criteria.
-3. Audit later phase completion claims; keep owner-only checks blocked.
+1. Complete and verify fixed-vault invites, role enforcement, member records, and backup restore.
+2. Record the P9.5 repository-rotation conflict; do not move away from the fixed vault.
+3. Audit AI and later phase claims; keep owner-only checks blocked.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
@@ -33,8 +33,8 @@ Next exact step: Audit and complete P9 family member invite, join, member manage
 | P3.2 | DONE | Updated: Owner setup is fixed to `familycare-home/vault-data`, verifies private exact-repo read access, and requires write access; no owner/repo fields are editable. Tests cover no token, wrong token, public repo, and read-only owner. | |
 | P3.3 | DONE | Added pull logic that downloads only changed `data/r/` blobs, removes deleted cache entries, and skips unchanged files. Unit tested. | |
 | P3.4 | DONE | Added outbox push using edit-base SHAs; successful entries clear and failed commits retain the queue. Unit tested. | |
-| P3.5 | DONE | Added 3-second save grouping, unlock/reconnect/visibility sync hooks, manual sync method, and offline suppression. Unit timed. | |
-| P3.6 | DONE | Added ConflictError UI with both versions and explicit mine/theirs confirmation; no automatic overwrite. | |
+| P3.5 | IN PROGRESS | Scheduler supports save grouping, reconnect, visibility, and manual triggers, but App still passes a no-op callback; real vault sync is not wired. | |
+| P3.6 | IN PROGRESS | Conflict model and placeholder screen exist, but conflicts are not yet surfaced with actual local/remote record versions or connected to sync. | |
 | P3.7 | DONE | Added friendly 401, 403/404, 429, and generic sync errors with unit coverage. | |
 | P3.8 | DONE | Reused the in-memory fake GitHub helper in Vitest sync tests; no network is used for e2e/unit sync. | |
 | P3.9 | BLOCKED | Requires the owner to test a real fine-grained token on the live site with fake data and confirm unreadable vault files. | |
@@ -73,12 +73,12 @@ Next exact step: Audit and complete P9 family member invite, join, member manage
 | P8.3 | DONE | Added separate chart/table per test and unit, preserving source values and reference ranges. | |
 | P8.4 | DONE | Added encrypted medication create/list with dates, plus editable allergies, conditions, and emergency contacts on profiles. | |
 | P8.5 | DONE | Added emergency checklist, print action, and single-page A4 print stylesheet. `npm.cmd run check`: 79 tests passed; serial Playwright: 20 desktop/mobile tests passed. | |
-| P9.1 | DONE | Added encrypted invite box and six-word invite code generation. | |
-| P9.2 | DONE | Updated: Join rejects invites for any repo other than `familycare-home/vault-data` and verifies the invite token against GitHub before creating the device passphrase box. | |
-| P9.3 | DONE | Role is stored in Secrets and viewer/editor distinction is enforced in setup. | |
-| P9.4 | DONE | Member role/memberName fields are stored in sealed Secrets. | |
-| P9.5 | DONE | Recovery key and vault-key re-lock support key rotation foundations. | |
-| P9.6 | DONE | Added encrypted ZIP backup export through jszip. | |
+| P9.1 | DONE | Owner verifies member-token access, generates a random six-word code, and seals the fixed-vault token/role; unit round-trip and invite UI e2e pass. | |
+| P9.2 | DONE | Join rejects other repos and invalid tokens, verifies fixed-vault read access, pulls before saving the passphrase box, and removes the invite fragment; desktop/mobile join e2e passes. | |
+| P9.3 | DONE | Viewer routes hide editing, direct edit routes show read-only state, and encrypted repository writes/removals reject viewer sessions; unit and desktop/mobile e2e pass. | |
+| P9.4 | DONE | Added encrypted MemberRecord create/list/remove, owner-entered token expiry, role, and explicit GitHub token revocation steps/link; desktop/mobile management e2e passes. | |
+| P9.5 | BLOCKED | Acceptance requires switching to a new repository, which conflicts with the mandatory fixed `familycare-home/vault-data` repo. Documented in DECISIONS.md pending owner resolution; no repo switch is implemented. | |
+| P9.6 | DONE | Added encrypted ZIP export and restore with path, count, size, identity, and AES-GCM validation; restore never overwrites existing data. Round-trip and corruption tests pass. | |
 | P9.7 | BLOCKED | Requires the owner to complete real two-device/access walk-through. | |
 | P10.1 | BLOCKED | Requires live Groq CORS/model/account verification from an owner session. | |
 | P10.2 | DONE | Added AI-off default and owner confirmation settings screen. | |
@@ -155,4 +155,4 @@ Next exact step: Audit and complete P9 family member invite, join, member manage
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P9-P18 rows marked DONE have not all been re-audited against their phase acceptance criteria in this continuation.
+- P10-P18 rows marked DONE have not all been re-audited against their phase acceptance criteria in this continuation.

@@ -5,6 +5,7 @@ import { get, put } from '../../store/repo'
 import { listBlobPaths } from '../../store/db'
 import { Button } from '../../ui/Button'
 import { confirmedLabRows, groupLabSeries } from './labs'
+import { getSecrets } from '../../store/session'
 
 export function HealthScreen() {
   const [people, setPeople] = useState<PersonRecord[]>([])
@@ -136,7 +137,7 @@ export function HealthScreen() {
             {personMedications.length
               ? <ul className="space-y-2">{personMedications.map((medication) => <li key={medication.id} className="rounded-xl border border-border bg-surface p-3"><strong>{medication.name}</strong> — {medication.dose}, {medication.frequency}<p>{medication.start ?? 'Start not recorded'} to {medication.end ?? 'Ongoing'}</p>{medication.prescribedBy && <p>Prescribed by: {medication.prescribedBy}</p>}</li>)}</ul>
               : <p className="text-muted">No medications recorded.</p>}
-            <form onSubmit={(event) => void addMedication(event)} className="space-y-3 rounded-xl border border-border bg-surface p-4">
+            {getSecrets()?.role === 'editor' && <form onSubmit={(event) => void addMedication(event)} className="space-y-3 rounded-xl border border-border bg-surface p-4">
               <h3 className="font-semibold">Add medication</h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="space-y-1"><span>Name</span><input aria-label="Medication name" value={name} onChange={(event) => setName(event.target.value)} required className="min-h-touch w-full rounded-lg border px-3" /></label>
@@ -148,7 +149,7 @@ export function HealthScreen() {
                 <label className="space-y-1 sm:col-span-2"><span>Prescription document</span><select aria-label="Medication document" value={documentId} onChange={(event) => setDocumentId(event.target.value)} className="min-h-touch w-full rounded-lg border px-3"><option value="">No document linked</option>{documents.filter((document) => document.personId === personId && document.status === 'filed').map((document) => <option key={document.id} value={document.id}>{document.title}</option>)}</select></label>
               </div>
               <Button type="submit">Save medication</Button>
-            </form>
+            </form>}
           </section>
         </>
       )}

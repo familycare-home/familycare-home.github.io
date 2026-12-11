@@ -32,4 +32,10 @@ describe('repository setup', () => {
       true,
     )).rejects.toMatchObject({ status: 403 })
   })
+
+  test('refuses an ambiguous response that does not prove read access', async () => {
+    await expect(testConnection('token', async () =>
+      response(200, { full_name: 'familycare-home/vault-data', private: true, permissions: { push: true } }),
+    )).rejects.toMatchObject({ status: 403 })
+  })
 })

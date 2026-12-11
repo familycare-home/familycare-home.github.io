@@ -46,4 +46,13 @@ describe('encrypted record repository', () => {
     await remove(person.id, 'base-sha')
     expect(await get(person.id)).toBeUndefined()
   })
+
+  test('viewer sessions cannot create or remove encrypted records', async () => {
+    const key = await importVaultKey(newVaultKeyBytes())
+    unlockSession(key, {
+      vaultKey: 'k', token: '', owner: '', repo: '', role: 'viewer', memberName: 'Viewer',
+    })
+    await expect(put(person)).rejects.toThrow('VIEWER_READ_ONLY')
+    await expect(remove(person.id)).rejects.toThrow('VIEWER_READ_ONLY')
+  })
 })

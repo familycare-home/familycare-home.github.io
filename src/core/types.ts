@@ -32,7 +32,10 @@ export interface MedicationRecord extends Base {
   kind: 'medication'; personId: string; name: string; dose: string; frequency: string;
   start?: string; end?: string; prescribedBy?: string; documentId?: string;
 }
-export type VaultRecord = PersonRecord | DocumentRecord | PolicyRecord | ClaimRecord | MedicationRecord;
+export interface MemberRecord extends Base {
+  kind: 'member'; name: string; role: 'editor' | 'viewer'; addedAt: string; tokenExpiresOn?: string;
+}
+export type VaultRecord = PersonRecord | DocumentRecord | PolicyRecord | ClaimRecord | MedicationRecord | MemberRecord;
 
 export function daysUntil(isoDate: string, today: string): number {
   return Math.round((Date.parse(isoDate) - Date.parse(today)) / 86_400_000);

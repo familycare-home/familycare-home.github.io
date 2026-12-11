@@ -51,8 +51,12 @@ export function PersonForm({ person, onSaved, onCancelled }: PersonFormProps) {
       ],
       emergencyContacts: parsedContacts,
     }
-    await put(record)
-    onSaved()
+    try {
+      await put(record)
+      onSaved()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not save this profile.')
+    }
   }
 
   async function deletePerson() {

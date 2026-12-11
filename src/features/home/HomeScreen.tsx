@@ -5,6 +5,7 @@ import { listBlobPaths } from '../../store/db'
 import { Card } from '../../ui/Card'
 import { getPolicyReminders, policyReminderCalendar } from '../insurance/reminders'
 import { Button } from '../../ui/Button'
+import { getSecrets } from '../../store/session'
 
 export function HomeScreen() {
   const [people, setPeople] = useState<PersonRecord[]>([])
@@ -56,7 +57,7 @@ export function HomeScreen() {
       {people.length === 0 ? (
         <Card>
           <p className="text-muted">No family profiles yet.</p>
-          <a className="mt-3 inline-flex min-h-touch items-center font-semibold text-primary" href="#/add">Add a person</a>
+          {getSecrets()?.role === 'editor' && <a className="mt-3 inline-flex min-h-touch items-center font-semibold text-primary" href="#/person/new">Add a person</a>}
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

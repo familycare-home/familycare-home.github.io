@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { fromB64, fromB64Url } from '../../core/bytes'
 import { importVaultKey, lock, unlock, type LockedBox } from '../../core/crypto'
-import { setDevice } from '../../store/db'
+import { setDevice, setMeta } from '../../store/db'
 import { unlockSession } from '../../store/session'
 import { Button } from '../../ui/Button'
 import { validatePassphrase } from '../../core/passphrase'
 import { verifyInvite } from './invite'
+import { GitHubStore } from '../../store/sync'
+import { pull } from '../../store/pull'
 
 export function JoinScreen({ onUnlocked }: { onUnlocked?: () => void }) {
   const [code, setCode] = useState('')
@@ -23,14 +25,22 @@ export function JoinScreen({ onUnlocked }: { onUnlocked?: () => void }) {
       await verifyInvite(secrets)
       const passphraseError = validatePassphrase(passphrase)
       if (passphraseError) throw new Error(passphraseError)
+      const store = new GitHubStore({
+        owner: secrets.owner,
+        repo: secrets.repo,
+        branch: 'main',
+        token: secrets.token,
+      })
+      const { snapshot } = await pull(store)
+      await setMeta('syncSnapshot', snapshot)
       const key = await importVaultKey(fromB64(secrets.vaultKey))
       await setDevice(await lock(secrets, passphrase))
       unlockSession(key, secrets)
       onUnlocked?.()
       setMessage('Joined with encrypted invite.')
       window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`)
-    } catch {
-      setMessage('Invite code or link is invalid.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Invite could not be verified.')
     }
   }
 

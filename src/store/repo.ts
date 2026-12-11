@@ -2,13 +2,20 @@ import { utf8, fromUtf8 } from '../core/bytes'
 import { open, seal } from '../core/crypto'
 import type { VaultRecord } from '../core/types'
 import { addOutbox, deleteBlob, getBlob, setBlob } from './db'
-import { getVaultKey } from './session'
+import { getSecrets, getVaultKey } from './session'
 
 export function recordPath(id: string): string {
   return `data/r/${id}.enc`
 }
 
+function assertWritable() {
+  const secrets = getSecrets()
+  if (!secrets || !getVaultKey()) throw new Error('LOCKED')
+  if (secrets.role !== 'editor') throw new Error('VIEWER_READ_ONLY')
+}
+
 export async function put(record: VaultRecord, baseSha?: string): Promise<VaultRecord> {
+  assertWritable()
   const key = getVaultKey()
   if (!key) throw new Error('LOCKED')
   const path = recordPath(record.id)
@@ -45,6 +52,7 @@ export async function list<T extends VaultRecord = VaultRecord>(ids: string[]): 
 }
 
 export async function remove(id: string, baseSha?: string): Promise<void> {
+  assertWritable()
   const path = recordPath(id)
   await deleteBlob(path)
   await addOutbox({

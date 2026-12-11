@@ -7,6 +7,7 @@ import { PolicyForm } from './PolicyForm'
 import { buildCoverageRows } from './coverage'
 import { Link } from 'react-router-dom'
 import { ClaimForm } from './ClaimForm'
+import { getSecrets } from '../../store/session'
 
 export function InsuranceScreen() {
   const [policies, setPolicies] = useState<PolicyRecord[]>([])
@@ -14,6 +15,7 @@ export function InsuranceScreen() {
   const [documents, setDocuments] = useState<DocumentRecord[]>([])
   const [claims, setClaims] = useState<ClaimRecord[]>([])
   const [message, setMessage] = useState('')
+  const canEdit = getSecrets()?.role === 'editor'
 
   useEffect(() => {
     let active = true
@@ -50,17 +52,18 @@ export function InsuranceScreen() {
   return (
     <section className="space-y-5">
       <h1 className="text-2xl font-semibold">Insurance</h1>
-      <PolicyForm people={people} documents={documents} onSave={savePolicy} />
+      {canEdit && <PolicyForm people={people} documents={documents} onSave={savePolicy} />}
+      {!canEdit && <p className="text-muted">Viewer access is read-only.</p>}
       {message && <p role="alert">{message}</p>}
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Claims</h2>
-        {policies.length > 0 && <ClaimForm policies={policies} people={people} documents={documents} onSave={saveClaim} />}
+        {canEdit && policies.length > 0 && <ClaimForm policies={policies} people={people} documents={documents} onSave={saveClaim} />}
         {policies.length === 0 && <p className="text-muted">Add a policy before recording a claim.</p>}
         {claims.map((claim) => (
           <article key={claim.id} className="space-y-2 rounded-xl border border-border bg-surface p-4">
             <h3 className="font-semibold">{people.find((person) => person.id === claim.personId)?.fullName ?? 'Person unavailable'} — {claim.hospital}</h3>
             <p>{policies.find((policy) => policy.id === claim.policyId)?.planName ?? 'Policy unavailable'}</p>
-            <ClaimForm claim={claim} policies={policies} people={people} documents={documents} onSave={saveClaim} />
+            {canEdit && <ClaimForm claim={claim} policies={policies} people={people} documents={documents} onSave={saveClaim} />}
           </article>
         ))}
       </section>

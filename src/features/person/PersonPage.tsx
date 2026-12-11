@@ -6,6 +6,7 @@ import { listBlobPaths } from '../../store/db'
 import { Card } from '../../ui/Card'
 import { filterTimeline } from './timeline'
 import type { DocType } from '../../ingest/classify'
+import { getSecrets } from '../../store/session'
 
 export function PersonPage() {
   const { id } = useParams()
@@ -56,7 +57,7 @@ export function PersonPage() {
         <p>Conditions: {person.conditions.filter((condition) => condition.active).map((condition) => condition.name).join(', ') || 'None recorded'}</p>
         {person.emergencyContacts.map((contact) => <p key={`${contact.name}-${contact.phone}`}>Emergency contact: {contact.name} — {contact.phone}</p>)}
         <div className="no-print mt-3 flex gap-2">
-          <Link className="inline-flex min-h-touch items-center underline" to={`/person/${person.id}/edit`}>Edit profile</Link>
+          {getSecrets()?.role === 'editor' && <Link className="inline-flex min-h-touch items-center underline" to={`/person/${person.id}/edit`}>Edit profile</Link>}
           <button type="button" onClick={() => window.print()} className="min-h-touch underline">Print emergency card</button>
         </div>
         <div className="print-checklist mt-3 border-t border-border pt-3">
