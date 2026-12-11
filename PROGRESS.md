@@ -1,7 +1,7 @@
 # Progress
-Current task: P12.1
+Current task: P12.2
 Last updated: 2026-12-11
-Next exact step: Add Dependabot and remove unused direct packages for P12.2, then rerun the dependency audit and locked install.
+Next exact step: Add a concise in-app guide covering adding/reviewing records, invitations, lost-phone response, and recovery; verify those steps are discoverable from More.
 
 ## Current plan
 1. Audit P12 release-hardening claims and correct any missing evidence or implementation.
@@ -92,7 +92,7 @@ Next exact step: Add Dependabot and remove unused direct packages for P12.2, the
 | P11.4 | DONE | Added Home/batch loading skeletons, an accessible batch feedback toast, reduced-motion-aware route transitions, and top-of-page touch pull-to-sync. Reviewed 1440×900 and 360×740 screenshots; full serial Playwright suite: 29 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | 90fc53e |
 | P11.5 | DONE | Lazy-loaded feature routes, charts, PDF, and OCR engine; added an initial-static-JavaScript gzip budget guard to the production asset check. `npm.cmd run check` measured 94.15 KB gzipped (budget <250 KB), 92 unit tests passed; serial Playwright: 29 passed, 1 desktop-only gesture skip. | 8dccc83 |
 | P12.1 | DONE | Added a desktop/mobile privacy e2e covering synthetic health data in request bodies, IndexedDB, local/session storage, URLs, cookies, console, and outbound host allowlisting. `npm.cmd run check`: 92 tests passed; serial Playwright: 31 passed, 1 desktop-only gesture skip. | dc84b9d |
-| P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |
+| P12.2 | DONE | Removed unused papaparse, added weekly npm and GitHub Actions Dependabot updates, and verified the committed lockfile with `npm.cmd ci`. `npm.cmd audit --audit-level=high` reports 0 high/critical and 4 moderate transitive Workbox glob/minimatch advisories. `npm.cmd run check`: 92 tests passed. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
 | P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |
