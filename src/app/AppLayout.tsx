@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { InstallGuide } from './InstallGuide'
 
 const navItems = [
   { to: '/home', label: 'Home' },
@@ -52,6 +53,7 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
 
       <main className="min-h-screen px-4 pb-24 pt-6 md:ml-64 md:px-8 md:pb-8">
         <div className="mx-auto max-w-5xl">
+          <InstallGuide />
           {onLocked && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">

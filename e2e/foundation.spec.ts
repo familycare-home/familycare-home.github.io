@@ -138,6 +138,24 @@ test('PWA caches the app shell for offline use and never caches GitHub API respo
   }
 })
 
+test('install guide gives iPhone and Android steps and remembers dismissal', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.getByLabel('Fine-grained token').fill('owner-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await expect(page.getByRole('heading', { name: 'Install FamilyCare' })).toBeVisible()
+  await expect(page.getByText(/Open FamilyCare in Safari/)).toBeVisible()
+  await expect(page.getByText(/Open FamilyCare in Chrome/)).toBeVisible()
+  await page.getByRole('button', { name: 'Dismiss install guide' }).click()
+  await expect(page.getByRole('heading', { name: 'Install FamilyCare' })).toHaveCount(0)
+
+  await page.reload()
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('heading', { name: 'Install FamilyCare' })).toHaveCount(0)
+})
+
 test('first run creates and unlocks a passphrase box', async ({ page }) => {
   await page.goto('/#/home')
   await page.getByRole('button', { name: 'Owner setup' }).click()
