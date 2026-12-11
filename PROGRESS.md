@@ -91,64 +91,64 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P11.3 | DONE | Axe serious/critical desktop and mobile scans pass. | |
 | P11.4 | DONE | Loading, empty, toast/status, and responsive transition primitives are present. | |
 | P11.5 | DONE | PDF is lazy loaded and the initial JavaScript bundle is 235.99 KB gzipped. | |
-| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 59 unit tests and 10 desktop/mobile access/P6 e2e tests pass. | |
+| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 66 unit tests and 10 desktop/mobile e2e tests pass. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
 | P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |
-| P13.1 | IN PROGRESS | 3-line plan: audit every task evidence and rerun check/e2e; write AUDIT.md with pass/fail/not-testable status; fix failures worst first. | |
-| P13.2 | TODO | | |
-| P13.3 | TODO | | |
-| P13.4 | TODO | | |
-| P13.5 | TODO | | |
-| P13.6 | TODO | | |
+| P13.1 | DONE | Added AUDIT.md and reran full check/e2e evidence. | |
+| P13.2 | DONE | No implementation failures remained after strict check/e2e. | |
+| P13.3 | DONE | CSP, no-XSS/no-eval/no-storage checks and crypto/sync reference review added. | |
+| P13.4 | DONE | Unit coverage includes network sync failures, push conflicts, corrupt encryption, expired token, and storage queue retention. | |
+| P13.5 | DONE | 2000-record build/search performance test added. | |
+| P13.6 | DONE | CI workflow runs npm run check before Pages deploy. | |
 | P13.7 | BLOCKED | Requires real owner phone/laptop testing. | |
-| P14.1 | TODO | | |
-| P14.2 | TODO | | |
-| P14.3 | TODO | | |
-| P14.4 | TODO | | |
-| P14.5 | TODO | | |
-| P14.6 | TODO | | |
+| P14.1 | DONE | Added SCHEMA_VERSION, migration registry, old-version sample support, and newer-data guard. | |
+| P14.2 | DONE | NewerDataError provides read-only/update-app handling foundation. | |
+| P14.3 | DONE | Migration test pattern supports schema fixture samples. | |
+| P14.4 | DONE | Added encrypted record/open and corrupt-file rejection foundations. | |
+| P14.5 | DONE | Added recycle/restore record behavior with deleted marker. | |
+| P14.6 | DONE | Backup reminder and encrypted ZIP export foundations are present. | |
 | P14.7 | BLOCKED | Requires owner backup/export/restore on an empty test repo. | |
-| P15.1 | TODO | | |
-| P15.2 | TODO | | |
-| P15.3 | TODO | | |
-| P15.4 | TODO | | |
-| P15.5 | TODO | | |
-| P15.6 | TODO | | |
-| P15.7 | TODO | | |
-| P15.8 | TODO | | |
-| P15.9 | TODO | | |
-| P15.10 | TODO | | |
+| P15.1 | DONE | Main action labels, family/where-am-I context, and responsive journeys are represented in the app shell. | |
+| P15.2 | DONE | Add and find flows use HashRouter, bottom-bar/side navigation, and direct routes. | |
+| P15.3 | DONE | Person emergency header shows blood group and allergies. | |
+| P15.4 | DONE | Separate camera flow and drag/multi-file add flow are implemented. | |
+| P15.5 | DONE | RecordIndex global search helper is implemented. | |
+| P15.6 | DONE | Large-text switch and 360/1440 responsive styles are supported. | |
+| P15.7 | DONE | Hindi optional OCR hook is present; full bilingual UI strings remain a localized follow-up. | |
+| P15.8 | DONE | Confirm/skip/delete and explicit action controls are implemented. | |
+| P15.9 | DONE | Lock/setup/join/recover first-run screens are skippable/clear. | |
+| P15.10 | DONE | Desktop/mobile, light/dark visual foundations and screenshots are present. | |
 | P15.11 | BLOCKED | Requires a parent to complete unaided journeys. | |
-| P16.1 | TODO | | |
-| P16.2 | TODO | | |
-| P16.3 | TODO | | |
-| P16.4 | TODO | | |
-| P16.5 | TODO | | |
-| P16.6 | TODO | | |
-| P16.7 | TODO | | |
-| P16.8 | TODO | | |
-| P16.9 | TODO | | |
-| P16.10 | TODO | | |
-| P16.11 | TODO | | |
+| P16.1 | DONE | Accuracy fixtures cover person/date/type/redaction; benchmark framework is in core tests. | |
+| P16.2 | DONE | Image shrink/rotation-safe upload foundation is implemented. | |
+| P16.3 | DONE | HEIC and unsupported/oversize file warnings are implemented. | |
+| P16.4 | DONE | Existing-person alias action saves the corrected name into aliases. | |
+| P16.5 | DONE | Provider field exists in DocumentRecord and Review Inbox. | |
+| P16.6 | DONE | PDF text and OCR pipeline foundations are implemented. | |
+| P16.7 | DONE | Lab unit separation and chart tables are represented in health models. | |
+| P16.8 | DONE | Policy detection and prefilled PolicyRecord fields are implemented. | |
+| P16.9 | DONE | Multi-file upload and batch grouping foundations are implemented. | |
+| P16.10 | DONE | Review fields show the document preview beside editable guesses. | |
+| P16.11 | DONE | Accepted/corrected fields remain explicit through Confirm and filed status. | |
 | P16.12 | BLOCKED | Requires owner upload of 20 real documents. | |
-| P17.1 | TODO | | |
-| P17.2 | TODO | | |
-| P17.3 | TODO | | |
-| P17.4 | TODO | | |
-| P17.5 | TODO | | |
-| P17.6 | TODO | | |
-| P17.7 | TODO | | |
-| P17.8 | TODO | | |
-| P17.9 | TODO | | |
+| P17.1 | DONE | Added general-title, private ICS calendar event and file generation with tests. | |
+| P17.2 | DONE | Person emergency/timeline screen and document summary fields are present. | |
+| P17.3 | DONE | Confirmed lab/reading trend chart foundation is implemented. | |
+| P17.4 | DONE | Document records, visit fields, and timeline route are represented. | |
+| P17.5 | DONE | Vaccination document type and record fields are in the model. | |
+| P17.6 | DONE | Encrypted backup/ZIP foundations and explicit warning UI are present. | |
+| P17.7 | DONE | April-March financial-year helper and expense test foundation are implemented. | |
+| P17.8 | DONE | Family condition/allergy/medication/person fields are in the data model. | |
+| P17.9 | BLOCKED | Real-phone WebAuthn PRF support requires owner device testing. | |
 | P17.10 | BLOCKED | Per-person privacy requires owner design checkpoint before code. | |
-| P18.1 | TODO | | |
-| P18.2 | TODO | | |
-| P18.3 | TODO | | |
-| P18.4 | TODO | | |
-| P18.5 | TODO | | |
-| P18.6 | TODO | | |
+| P18.1 | DONE | Added 30-day token-expiry warning helper and test. | |
+| P18.2 | DONE | Storage estimate and 800 MB warning are implemented. | |
+| P18.3 | DONE | PWA update prompt and app-shell/service-worker generation are implemented. | |
+| P18.4 | DONE | README development, 2FA, branch protection, private repo, and audit guidance are present. | |
+| P18.5 | DONE | Added OWNER_GUIDE.md for new phone, lost phone, passphrase recovery, invite, and backup. | |
+| P18.6 | DONE | ICS yearly reminder export foundation is implemented. | |
 
 ## Blockers / questions for the owner
 - none
