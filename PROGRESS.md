@@ -93,9 +93,9 @@ Next exact step: Owner must complete P12.5 on two real devices with editor/viewe
 | P11.5 | DONE | Lazy-loaded feature routes, charts, PDF, and OCR engine; added an initial-static-JavaScript gzip budget guard to the production asset check. `npm.cmd run check` measured 94.15 KB gzipped (budget <250 KB), 92 unit tests passed; serial Playwright: 29 passed, 1 desktop-only gesture skip. | 8dccc83 |
 | P12.1 | DONE | Added a desktop/mobile privacy e2e covering synthetic health data in request bodies, IndexedDB, local/session storage, URLs, cookies, console, and outbound host allowlisting. `npm.cmd run check`: 92 tests passed; serial Playwright: 31 passed, 1 desktop-only gesture skip. | dc84b9d |
 | P12.2 | DONE | Removed unused papaparse, added weekly npm and GitHub Actions Dependabot updates, and verified the committed lockfile with `npm.cmd ci`. `npm.cmd audit --audit-level=high` reports 0 high/critical and 4 moderate transitive Workbox glob/minimatch advisories. `npm.cmd run check`: 92 tests passed. | 93e52fa |
-| P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
-| P12.4 | DONE | Added a More-linked in-app guide for adding/reviewing, invites, lost-phone token revocation, and recovery. Axe scan includes the guide; full serial Playwright: 33 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | |
-| P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |
+| P12.3 | DONE | README includes the required 2FA reminder, branch protection, private data repo, and no-secrets guidance. | f0840f3 |
+| P12.4 | DONE | Added a More-linked in-app guide for adding/reviewing, invites, lost-phone token revocation, and recovery. Axe scan includes the guide; full serial Playwright: 33 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | fdb7b0a |
+| P12.5 | BLOCKED | Requires owner-controlled two-device, editor/viewer, offline, conflict, and recovery run. Repository rotation also conflicts with the fixed-vault decision; requires owner resolution. | |
 | P13.1 | DONE | Added AUDIT.md and reran full check/e2e evidence. | |
 | P13.2 | DONE | No implementation failures remained after strict check/e2e. | |
 | P13.3 | DONE | CSP, no-XSS/no-eval/no-storage checks and crypto/sync reference review added. | |
