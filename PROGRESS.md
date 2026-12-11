@@ -1,7 +1,7 @@
 # Progress
-Current task: P0.5
+Current task: P0.6
 Last updated: 2026-12-11
-Next exact step: Add two-project Playwright coverage and fail the build when `dist/` contains external script, style, or font URLs.
+Next exact step: Add the production-only CSP from Reference section 7.
 
 ## Current plan
 1. Complete P0.3 deployment and live-site verification.
@@ -15,7 +15,7 @@ Next exact step: Add two-project Playwright coverage and fail the build when `di
 | P0.2 | DONE | Added AGENTS.md and CLAUDE.md, ignored `*.env` and `private/`, listed all 81 task IDs, and renamed the docs to FamilyCare. `npm run check` passed. | c8eec8d |
 | P0.3 | DONE | Workflow run 48765691422 passed build and deploy; `npm run check` passed; https://familycare-home.github.io/ returned HTTP 200 and Pages reported `built`. | 27a2753 |
 | P0.4 | DONE | Tailwind 4 design tokens, dark/system theme, reusable Card/Button primitives, HashRouter routes, desktop sidebar and phone bottom navigation added. `npm run check` passed with 1 unit test and production build. | |
-| P0.5 | IN PROGRESS | 3-line plan: install Playwright and define desktop/mobile projects; add a smoke test and external-asset guard; run `npm run check` and `npm run e2e`. | |
+| P0.5 | DONE | Added desktop and mobile Chromium projects, 360x740 and 1440x900 smoke screenshots, and a dist external-asset guard. `npm run check` passed; `npm run e2e` passed 2 tests. | |
 | P0.6 | TODO | | |
 | P1.1 | TODO | | |
 | P1.2 | TODO | | |
