@@ -1,11 +1,11 @@
 # Progress
-Current task: P7.1
+Current task: P7.3
 Last updated: 2026-12-11
-Next exact step: Complete PolicyRecord inputs and required validation, then test creating a policy with multiple covered family members.
+Next exact step: Build a responsive people-by-policies coverage matrix and test that floater amounts are not summed per person.
 
 ## Current plan
-1. Complete all policy fields and validation in the functional Insurance screen.
-2. Verify holder/member associations and encrypted persistence with tests.
+1. Build the coverage matrix from encrypted people and policy records.
+2. Show covered members and each policy's sum insured without inventing per-person floater amounts.
 3. Continue through remaining acceptance criteria; keep owner-only checks blocked.
 
 ## Tasks
@@ -61,13 +61,13 @@ Next exact step: Complete PolicyRecord inputs and required validation, then test
 | P6.11 | DONE | DOCX/XLSX/CSV/TXT inside ZIP are read on-device; 100-file/20 MB unpacked size is checked before decompression; the original encrypted upload is retained. `npm.cmd run check`: 73 tests passed; serial Playwright: 16 desktop/mobile tests passed. | 47f9624 |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
 | P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | 35bee54 |
-| P7.1 | IN PROGRESS | 3-line plan: add all remaining PolicyRecord fields; validate holder and covered-member selections; test full encrypted policy round-trip. | |
+| P7.1 | DONE | Added every PolicyRecord field, validation, holder and multi-member selection, waiting periods, and document attachment; e2e verifies encrypted save and reload after lock/unlock. `npm.cmd run check`: 74 tests passed; serial Playwright: 18 desktop/mobile tests passed. | |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
-| P7.3 | TODO | Coverage matrix is not implemented; the current form only collects policy holder and covered members. | |
+| P7.3 | IN PROGRESS | 3-line plan: derive matrix rows from people and coveredIds; display each policy sum insured separately; test mobile layout and floater non-addition. | |
 | P7.4 | TODO | Policy details, helpline links, and waiting-period UI are not implemented. | |
 | P7.5 | TODO | Claims create/status/amount/document UI is not implemented; only the model exists. | |
 | P7.6 | TODO | Home reminders and policy-number-free calendar export are not implemented; only date helpers exist. | |
-| P7.8 | DONE | Removed the duplicate placeholder route; policies and people load from encrypted records, save with valid holder/covered IDs, and reload after lock/unlock. Typecheck/lint/73 unit tests/build passed; insurance persistence e2e passed. | |
+| P7.8 | DONE | Removed the duplicate placeholder route; policies and people load from encrypted records, save with valid holder/covered IDs, and reload after lock/unlock. Typecheck/lint/73 unit tests/build passed; insurance persistence e2e passed. | 3b44059 |
 | P8.1 | DONE | Person timeline and health route are implemented. | |
 | P8.2 | DONE | Confirmed lab value entry is separate from unconfirmed review data. | |
 | P8.3 | DONE | Added Recharts trend chart for confirmed HbA1c values. | |
@@ -155,4 +155,4 @@ Next exact step: Complete PolicyRecord inputs and required validation, then test
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P7.1 is in progress; P7.3-P7.6 are not implemented to their full acceptance criteria.
+- P7.3-P7.6 are not implemented to their full acceptance criteria.

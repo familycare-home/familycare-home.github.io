@@ -30,6 +30,8 @@ export function prepareReviewWorkspace(
       const existing = candidatesByName.get(key)
       if (existing) {
         if (!existing.fileIds.includes(document.id)) existing.fileIds.push(document.id)
+        existing.dob ??= candidate.dob
+        existing.sex ??= candidate.sex
       } else {
         candidatesByName.set(key, candidate)
       }

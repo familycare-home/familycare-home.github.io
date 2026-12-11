@@ -84,4 +84,17 @@ describe('review workspace', () => {
       confidence: 0.85,
     })
   })
+
+  test('keeps the available DOB and sex when a same-name file is encountered first', () => {
+    const workspace = prepareReviewWorkspace([
+      document('without-details', 'Patient: Nisha Patel'),
+      document('with-details', 'Patient: Nisha Patel\nDOB: 2001-02-03 Sex: Female'),
+    ])
+    expect(workspace.candidates[0]).toMatchObject({
+      name: 'Nisha Patel',
+      dob: '2001-02-03',
+      sex: 'F',
+      fileIds: ['without-details', 'with-details'],
+    })
+  })
 })
