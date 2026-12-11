@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { DocumentRecord, PersonRecord } from '../../core/types'
+import type { Extraction } from '../../ingest/ai'
+import type { DocType } from '../../ingest/classify'
 import { loadReviewWorkspace } from '../../ingest/reviewWorkspace'
 import { put, remove } from '../../store/repo'
 import { Button } from '../../ui/Button'
@@ -10,6 +12,8 @@ export function ReviewInbox() {
   const [index, setIndex] = useState(0)
   const [personId, setPersonId] = useState('')
   const [title, setTitle] = useState('')
+  const [docType, setDocType] = useState<DocType>('other')
+  const [labs, setLabs] = useState<Extraction['labs']>([])
   const [message, setMessage] = useState('')
 
   useEffect(() => {
@@ -28,12 +32,25 @@ export function ReviewInbox() {
   useEffect(() => {
     setPersonId(document?.personId ?? '')
     setTitle(document?.title ?? '')
+    setDocType(document?.docType ?? 'other')
+    setLabs(document?.extraction?.labs ?? [])
   }, [document?.id, document?.personId, document?.title])
 
   async function confirm() {
     if (!document || !personId) return
     try {
-      await put({ ...document, personId, title, status: 'filed' })
+      const extraction = document.extraction || document.docType === 'lab_report' || labs.length > 0
+        ? {
+            docType: document.extraction?.docType ?? document.docType,
+            date: document.extraction?.date ?? document.date,
+            title: document.extraction?.title ?? title,
+            provider: document.extraction?.provider ?? document.provider ?? null,
+            medicines: document.extraction?.medicines ?? [],
+            ...document.extraction,
+            labs,
+          }
+        : undefined
+      await put({ ...document, personId, title, docType, extraction, status: 'filed' })
       setIndex((current) => current + 1)
       setMessage('Document confirmed and filed.')
     } catch (error) {
@@ -79,6 +96,22 @@ export function ReviewInbox() {
           </select>
         </label>
         <label className="block space-y-1"><span>Title</span><input value={title} onChange={(event) => setTitle(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
+        <label className="block space-y-1"><span>Document type</span><select aria-label="Document type" value={docType} onChange={(event) => setDocType(event.target.value as DocType)} className="min-h-touch w-full rounded-lg border px-3">{(['lab_report', 'prescription', 'discharge_summary', 'imaging', 'vaccination', 'insurance_policy', 'bill', 'other'] satisfies DocType[]).map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}</select></label>
+        {(docType === 'lab_report' || document.extraction?.labs.length) && (
+          <fieldset className="space-y-2">
+            <legend className="font-medium">Lab values — copy exactly as printed</legend>
+            <div className="grid grid-cols-4 gap-2 text-sm font-medium"><span>Test</span><span>Value</span><span>Unit</span><span>Reference range</span></div>
+            {labs.map((lab, index) => (
+              <div key={index} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(['test', 'value', 'unit', 'range'] as const).map((field) => (
+                  <input key={field} aria-label={`Lab ${field} ${index + 1}`} value={lab[field]} onChange={(event) => setLabs((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: event.target.value } : item))} className="min-h-touch w-full rounded-lg border px-2" />
+                ))}
+                <Button type="button" variant="secondary" onClick={() => setLabs((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove value</Button>
+              </div>
+            ))}
+            <Button type="button" variant="secondary" onClick={() => setLabs((current) => [...current, { test: '', value: '', unit: '', range: '' }])}>Add lab value</Button>
+          </fieldset>
+        )}
         <p className="text-sm text-amber-700">Nothing is filed until you confirm.</p>
         {message && <p role="status">{message}</p>}
         <div className="flex gap-2">

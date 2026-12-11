@@ -385,3 +385,76 @@ test('insurance route saves and reloads an encrypted policy', async ({ page }) =
   await expect(page.getByText('Example Health — Family Cover: Renewal on 2027-01-20')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Download reminders (.ics)' })).toBeVisible()
 })
+
+test('health views file edited labs, filter timelines, manage medications, and print an emergency card', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+
+  await page.goto('/#/person/new')
+  await page.getByLabel('Full name').fill('Asha Sharma')
+  await page.getByLabel('Relation').fill('Parent')
+  await page.getByLabel('Blood group').selectOption('A+')
+  await page.getByLabel('Allergies').fill('Penicillin, Peanuts')
+  await page.getByLabel('Active conditions').fill('Asthma')
+  await page.getByLabel('Emergency contacts').fill('Ravi Sharma | 555-0100')
+  await page.getByRole('button', { name: 'Save person' }).click()
+
+  await page.getByRole('link', { name: 'Add' }).first().click()
+  await page.getByLabel('Choose files').setInputFiles({
+    name: 'lab-report.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Patient: Asha Sharma\nReport date: 2024-01-03\nHbA1c Reference range: 4.0-5.6 %'),
+  })
+  await page.getByRole('button', { name: 'Save and review files' }).click()
+  await expect(page.getByRole('heading', { name: 'New person review' })).toBeVisible()
+  await page.getByRole('link', { name: 'Open Review Inbox' }).click()
+  await page.getByRole('button', { name: 'Add lab value' }).click()
+  await expect(page.getByLabel('Lab test 1')).toBeVisible()
+  await page.getByLabel('Person').selectOption({ label: 'Asha Sharma' })
+  await page.getByLabel('Lab test 1').fill('HbA1c')
+  await page.getByLabel('Lab value 1').fill('6.1')
+  await page.getByLabel('Lab unit 1').fill('%')
+  await page.getByLabel('Lab range 1').fill('4.0-5.6 %')
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Document confirmed and filed.')
+
+  await page.goto('/#/home')
+  await page.getByRole('heading', { name: 'Asha Sharma' }).click()
+  await expect(page.getByText('Allergies: Penicillin, Peanuts')).toBeVisible()
+  await expect(page.getByText('Conditions: Asthma')).toBeVisible()
+  await expect(page.getByText('Emergency contact: Ravi Sharma — 555-0100')).toBeVisible()
+  await expect(page.getByText('lab-report.txt')).toBeVisible()
+  await page.getByLabel('Search timeline').fill('HbA1c')
+  await expect(page.getByText('lab-report.txt')).toBeVisible()
+  await page.getByLabel('Search timeline').fill('does not match')
+  await expect(page.getByText('No filed records match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: 'Print emergency card' }).click()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.emergency-card')).toHaveCSS('position', 'absolute')
+  await page.emulateMedia({ media: 'screen' })
+
+  await page.goto('/#/health')
+  await expect(page.getByRole('heading', { name: 'HbA1c (%)' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: '6.1 %' })).toBeVisible()
+  await page.getByLabel('Medication name').fill('Example medicine')
+  await page.getByLabel('Medication dose').fill('5 mg')
+  await page.getByLabel('Medication frequency').fill('Once daily')
+  await page.getByLabel('Medication start').fill('2026-01-01')
+  await page.getByLabel('Medication end').fill('2026-02-01')
+  await page.getByRole('button', { name: 'Save medication' }).click()
+  await expect(page.getByText('Example medicine — 5 mg, Once daily')).toBeVisible()
+})

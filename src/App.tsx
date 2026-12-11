@@ -8,6 +8,7 @@ import { createSyncScheduler } from './store/syncEngine'
 import { PersonForm } from './features/person/PersonForm'
 import { HomeScreen } from './features/home/HomeScreen'
 import { PersonPage } from './features/person/PersonPage'
+import { PersonEditRoute } from './features/person/PersonEditRoute'
 import { SetupScreen } from './features/setup/SetupScreen'
 import { ConflictScreen } from './features/sync/ConflictScreen'
 import { AddScreen } from './features/add/AddScreen'
@@ -64,6 +65,7 @@ export function App() {
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomeScreen />} />
           <Route path="/person/:id" element={<PersonPage />} />
+          <Route path="/person/:id/edit" element={<PersonEditRoute />} />
           <Route
             path="/person/new"
             element={

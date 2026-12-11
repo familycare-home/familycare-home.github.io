@@ -13,6 +13,10 @@ export function PersonForm({ person, onSaved, onCancelled }: PersonFormProps) {
   const [fullName, setFullName] = useState(person?.fullName ?? '')
   const [relation, setRelation] = useState(person?.relation ?? '')
   const [dob, setDob] = useState(person?.dob ?? '')
+  const [bloodGroup, setBloodGroup] = useState(person?.bloodGroup ?? '')
+  const [allergies, setAllergies] = useState(person?.allergies.join(', ') ?? '')
+  const [conditions, setConditions] = useState(person?.conditions.filter((condition) => condition.active).map((condition) => condition.name).join('\n') ?? '')
+  const [emergencyContacts, setEmergencyContacts] = useState(person?.emergencyContacts.map((contact) => `${contact.name} | ${contact.phone}`).join('\n') ?? '')
   const [deleteName, setDeleteName] = useState('')
   const [error, setError] = useState('')
 
@@ -20,6 +24,14 @@ export function PersonForm({ person, onSaved, onCancelled }: PersonFormProps) {
     event.preventDefault()
     if (!fullName.trim() || !relation.trim()) {
       setError('Name and relation are required.')
+      return
+    }
+    const parsedContacts = emergencyContacts.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+      const [name = '', phone = ''] = line.split('|').map((part) => part.trim())
+      return { name, phone }
+    })
+    if (parsedContacts.some((contact) => !contact.name || !contact.phone)) {
+      setError('Enter each emergency contact as a name and phone separated by |.')
       return
     }
     const record: PersonRecord = {
@@ -31,10 +43,13 @@ export function PersonForm({ person, onSaved, onCancelled }: PersonFormProps) {
       aliases: person?.aliases ?? [],
       dob: dob || undefined,
       relation: relation.trim(),
-      bloodGroup: person?.bloodGroup,
-      allergies: person?.allergies ?? [],
-      conditions: person?.conditions ?? [],
-      emergencyContacts: person?.emergencyContacts ?? [],
+      bloodGroup: bloodGroup || undefined,
+      allergies: allergies.split(/[,\n]/).map((item) => item.trim()).filter(Boolean),
+      conditions: [
+        ...(person?.conditions.filter((condition) => !condition.active) ?? []),
+        ...conditions.split(/\r?\n/).map((name) => name.trim()).filter(Boolean).map((name) => ({ name, active: true })),
+      ],
+      emergencyContacts: parsedContacts,
     }
     await put(record)
     onSaved()
@@ -61,6 +76,10 @@ export function PersonForm({ person, onSaved, onCancelled }: PersonFormProps) {
         <span className="text-sm font-medium">Date of birth</span>
         <input type="date" value={dob} onChange={(event) => setDob(event.target.value)} className="min-h-touch w-full rounded-lg border border-border px-3" />
       </label>
+      <label className="block space-y-1"><span className="text-sm font-medium">Blood group</span><select aria-label="Blood group" value={bloodGroup} onChange={(event) => setBloodGroup(event.target.value)} className="min-h-touch w-full rounded-lg border px-3"><option value="">Not recorded</option>{['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'].map((group) => <option key={group}>{group}</option>)}</select></label>
+      <label className="block space-y-1"><span className="text-sm font-medium">Allergies (comma or line separated)</span><textarea aria-label="Allergies" value={allergies} onChange={(event) => setAllergies(event.target.value)} className="min-h-20 w-full rounded-lg border px-3 py-2" /></label>
+      <label className="block space-y-1"><span className="text-sm font-medium">Active conditions (one per line)</span><textarea aria-label="Active conditions" value={conditions} onChange={(event) => setConditions(event.target.value)} className="min-h-20 w-full rounded-lg border px-3 py-2" /></label>
+      <label className="block space-y-1"><span className="text-sm font-medium">Emergency contacts (one per line: name | phone)</span><textarea aria-label="Emergency contacts" value={emergencyContacts} onChange={(event) => setEmergencyContacts(event.target.value)} className="min-h-20 w-full rounded-lg border px-3 py-2" /></label>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-3">
         <Button type="submit">Save person</Button>

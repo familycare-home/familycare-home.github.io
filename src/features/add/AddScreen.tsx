@@ -6,6 +6,7 @@ import { put } from '../../store/repo'
 import { setBlob, addOutbox } from '../../store/db'
 import { getVaultKey } from '../../store/session'
 import { readDocumentText, sha256File, shrinkImage, validateFile } from '../../ingest/files'
+import { guessDate, guessType } from '../../ingest/classify'
 import { Button } from '../../ui/Button'
 
 export function AddScreen() {
@@ -40,6 +41,8 @@ export function AddScreen() {
         const id = crypto.randomUUID()
         const sha256 = await sha256File(file)
         const text = await readDocumentText(file)
+        const docType = guessType(text).value ?? 'other'
+        const date = guessDate(text, new Date().toISOString().slice(0, 10)).value
         const filePath = `data/f/${id}.enc`
         const encrypted = await seal(key, filePath, new Uint8Array(await file.arrayBuffer()))
         await setBlob(filePath, encrypted)
@@ -56,8 +59,8 @@ export function AddScreen() {
           updatedAt: new Date().toISOString(),
           updatedBy: 'device',
           personId: null,
-          docType: 'other',
-          date: null,
+          docType,
+          date,
           title: file.name,
           tags: [],
           file: { path: filePath, name: file.name, mime: file.type, size: file.size, sha256 },

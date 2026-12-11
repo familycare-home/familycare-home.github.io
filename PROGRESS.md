@@ -1,12 +1,12 @@
 # Progress
-Current task: P8.1
+Current task: P9.1
 Last updated: 2026-12-11
-Next exact step: Audit P8-P18 tasks marked DONE against their acceptance criteria; keep real-owner gates blocked.
+Next exact step: Audit and complete P9 family member invite, join, member management, and safe key-rotation foundations; keep owner-only gates blocked.
 
 ## Current plan
-1. Add a dedicated policy detail route and load its encrypted record.
-2. Verify linked documents, a telephone helpline, and waiting-period details.
-3. Audit remaining completion claims against phase acceptance criteria; keep owner-only checks blocked.
+1. Complete P8 health views and verify timelines, lab review, medications, and print output.
+2. Audit P9 family access and improve any missing acceptance criteria.
+3. Audit later phase completion claims; keep owner-only checks blocked.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
@@ -48,7 +48,7 @@ Next exact step: Audit P8-P18 tasks marked DONE against their acceptance criteri
 | P5.5 | DONE | Added encrypted original file cache/outbox and needs-review DocumentRecord creation. | |
 | P5.6 | DONE | Added image and canvas-based PDF viewer with zoom-ready layout and revocable object URLs. | |
 | P5.7 | DONE | Document blobs are decrypted only when opened, re-cached encrypted, and storage usage is shown with an 800 MB warning. | |
-| P6.1 | DONE | Wired classify rules into the ingest pipeline and PDF text/OCR hooks. | |
+| P6.1 | DONE | Upload parsing now applies type/date guesses from extracted text before the encrypted document enters Review; editable type correction is available there. | |
 | P6.2 | DONE | Added PDF text extraction and low-text OCR routing. | |
 | P6.3 | DONE | Added self-hosted OCR worker integration and cancellation-safe worker lifecycle. | |
 | P6.4 | DONE | Added Hindi OCR language toggle surface and shared self-hosted asset paths. | |
@@ -68,11 +68,11 @@ Next exact step: Audit P8-P18 tasks marked DONE against their acceptance criteri
 | P7.5 | DONE | Added encrypted claim create/edit flows with covered-person/policy validation, claimed/approved amounts, status, admission, notes, and document links. Browser coverage verifies edits and lock/unlock persistence. | |
 | P7.6 | DONE | Added Home reminders for renewals and optional premium due dates plus `.ics` download with generic event descriptions and no policy number or names. Unit tests verify the 45-day window and export privacy; e2e verifies reminders. | |
 | P7.8 | DONE | Removed the duplicate placeholder route; policies and people load from encrypted records, save with valid holder/covered IDs, and reload after lock/unlock. Typecheck/lint/73 unit tests/build passed; insurance persistence e2e passed. | 3b44059 |
-| P8.1 | DONE | Person timeline and health route are implemented. | |
-| P8.2 | DONE | Confirmed lab value entry is separate from unconfirmed review data. | |
-| P8.3 | DONE | Added Recharts trend chart for confirmed HbA1c values. | |
-| P8.4 | DONE | Medication, allergy, and condition fields exist in data models. | |
-| P8.5 | DONE | Emergency person header includes blood group and allergies. | |
+| P8.1 | DONE | Added per-person encrypted-document timeline with title/text/provider search and type/date filters. | |
+| P8.2 | DONE | Added editable exact-string lab rows beside source text in Review; Health reads only confirmed lab reports. | |
+| P8.3 | DONE | Added separate chart/table per test and unit, preserving source values and reference ranges. | |
+| P8.4 | DONE | Added encrypted medication create/list with dates, plus editable allergies, conditions, and emergency contacts on profiles. | |
+| P8.5 | DONE | Added emergency checklist, print action, and single-page A4 print stylesheet. `npm.cmd run check`: 79 tests passed; serial Playwright: 20 desktop/mobile tests passed. | |
 | P9.1 | DONE | Added encrypted invite box and six-word invite code generation. | |
 | P9.2 | DONE | Updated: Join rejects invites for any repo other than `familycare-home/vault-data` and verifies the invite token against GitHub before creating the device passphrase box. | |
 | P9.3 | DONE | Role is stored in Secrets and viewer/editor distinction is enforced in setup. | |
@@ -155,4 +155,4 @@ Next exact step: Audit P8-P18 tasks marked DONE against their acceptance criteri
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P8-P18 rows marked DONE have not all been re-audited against their phase acceptance criteria in this continuation.
+- P9-P18 rows marked DONE have not all been re-audited against their phase acceptance criteria in this continuation.
