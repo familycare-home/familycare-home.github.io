@@ -1,0 +1,76 @@
+import { NavLink, Outlet } from 'react-router-dom'
+
+const navItems = [
+  { to: '/home', label: 'Home' },
+  { to: '/records', label: 'Records' },
+  { to: '/add', label: 'Add', primary: true },
+  { to: '/insurance', label: 'Insurance' },
+  { to: '/more', label: 'More' },
+]
+
+function toggleTheme() {
+  const root = document.documentElement
+  const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+  root.dataset.theme = nextTheme
+}
+
+export function AppLayout() {
+  return (
+    <div className="min-h-screen bg-off-white text-primary">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-surface p-6 md:block">
+        <div className="mb-8 text-xl font-bold">FamilyCare</div>
+        <nav className="space-y-2" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `flex min-h-touch items-center rounded-lg px-4 py-2 ${
+                  isActive ? 'bg-primary text-white' : 'text-primary'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="mt-6 min-h-touch rounded-lg border border-border px-4 py-2 text-primary"
+        >
+          Toggle theme
+        </button>
+      </aside>
+
+      <main className="min-h-screen px-4 pb-24 pt-6 md:ml-64 md:px-8 md:pb-8">
+        <div className="mx-auto max-w-5xl">
+          <Outlet />
+        </div>
+      </main>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 grid h-[72px] grid-cols-5 border-t border-border bg-surface md:hidden"
+        aria-label="Main navigation"
+      >
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              `flex min-h-touch flex-col items-center justify-center text-xs ${
+                item.primary
+                  ? '-mt-5 mx-auto h-14 w-14 rounded-full bg-primary text-white'
+                  : isActive
+                    ? 'font-bold text-primary'
+                    : 'text-muted'
+              }`
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
