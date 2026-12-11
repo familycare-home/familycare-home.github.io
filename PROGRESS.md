@@ -1,7 +1,7 @@
 # Progress
 Current task: P11.3
 Last updated: 2026-12-11
-Next exact step: Expand axe coverage from Home to the app's primary setup, upload, review, insurance, health, backup, member, and conflict screens.
+Next exact step: Review desktop/mobile screenshots and key journey transitions for P11.4, then record evidence and continue to P11.5.
 
 ## Current plan
 1. Finish P11 install guidance, accessibility, polish, and performance against acceptance tests.
@@ -89,7 +89,7 @@ Next exact step: Expand axe coverage from Home to the app's primary setup, uploa
 | P10.7 | BLOCKED | Groq CSP origin is intentionally absent until P10.1 verifies CORS. | |
 | P11.1 | DONE | PWA manifest/service worker precache the app shell and OCR assets; added a prompt-style update/reload notice. Offline e2e confirms the shell loads and the cache contains no GitHub API URLs (desktop/mobile passed). | de6ef33 |
 | P11.2 | DONE | Added one-time install guidance with iPhone Safari and Android Chrome steps; dismissal persists in local IndexedDB, and storage failures are shown. `npm.cmd run check`: 92 tests passed; install-guide e2e passed on desktop and mobile. | |
-| P11.3 | IN PROGRESS | Axe scan currently covers only the Home screen; all-screen accessibility acceptance is not met. | |
+| P11.3 | DONE | Added serious/critical axe scans across first-run, setup/recovery/join, upload/batch/review, insurance, health, backup, member, viewer, and conflict screens; verified keyboard focus order and persistent large-text preference. `npm.cmd run check`: 92 tests passed; serial Playwright: 28/28 passed on desktop/mobile. | |
 | P11.4 | IN PROGRESS | Basic loading, empty, and sync status text exists; transition and screenshot review evidence is missing. | |
 | P11.5 | IN PROGRESS | Current build reports the main JavaScript chunk at 254.93 KB gzipped; below-250 KB first-load acceptance is not met. | |
 | P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 66 unit tests and 10 desktop/mobile e2e tests pass. | |

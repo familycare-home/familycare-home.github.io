@@ -5,6 +5,13 @@ import JSZip from 'jszip'
 type GitHubRoute = (route: Route) => Promise<void>
 const githubRoutes = new WeakMap<Page, GitHubRoute>()
 
+async function expectNoSeriousAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations.filter((violation) =>
+    ['serious', 'critical'].includes(violation.impact ?? ''),
+  )).toEqual([])
+}
+
 function createGitHubMock(): GitHubRoute {
   let sequence = 0
   let head = 'empty-commit'
@@ -103,7 +110,7 @@ test('responsive shell loads without console errors', async ({ page }) => {
   await page.getByLabel('Fine-grained token').fill('sample-token')
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
-  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'FamilyCare', level: 1 })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).first()).toBeVisible()
 
   await page.screenshot({
@@ -120,6 +127,7 @@ test('PWA caches the app shell for offline use and never caches GitHub API respo
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
   await page.reload()
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  await expectNoSeriousAxeViolations(page)
 
   const cachedUrls = await page.evaluate(async () => {
     const cacheNames = await caches.keys()
@@ -145,6 +153,7 @@ test('install guide gives iPhone and Android steps and remembers dismissal', asy
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
   await expect(page.getByRole('heading', { name: 'Install FamilyCare' })).toBeVisible()
+  await expectNoSeriousAxeViolations(page)
   await expect(page.getByText(/Open FamilyCare in Safari/)).toBeVisible()
   await expect(page.getByText(/Open FamilyCare in Chrome/)).toBeVisible()
   await page.getByRole('button', { name: 'Dismiss install guide' }).click()
@@ -173,7 +182,7 @@ test('first run creates and unlocks a passphrase box', async ({ page }) => {
   await page.getByLabel('Fine-grained token').fill('sample-token')
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
-  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'FamilyCare', level: 1 })).toBeVisible()
 
   await page.getByRole('button', { name: 'Lock' }).click()
   await page.getByLabel('Passphrase').fill('wrong passphrase')
@@ -182,7 +191,7 @@ test('first run creates and unlocks a passphrase box', async ({ page }) => {
 
   await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Unlock' }).click()
-  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'FamilyCare', level: 1 })).toBeVisible()
 })
 
 test('creates and validates a family person', async ({ page }) => {
@@ -206,13 +215,27 @@ test('creates and validates a family person', async ({ page }) => {
   await page.getByLabel('Full name').fill('Ramesh Kumar Sharma')
   await page.getByLabel('Relation').fill('Father')
   await page.getByRole('button', { name: 'Save person' }).click()
-  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'FamilyCare', level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ramesh Kumar Sharma' })).toBeVisible()
 })
 
-test('passes basic accessibility scan', async ({ page }) => {
+test('passes serious and critical accessibility scans across app screens', async ({ page }) => {
+  await page.goto('/#/home')
+  await expect(page.getByRole('button', { name: 'Owner setup' })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Join with invite' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Recover' })).toBeFocused()
+  await expectNoSeriousAxeViolations(page)
+  await page.goto('/#/recover')
+  await expect(page.getByRole('heading', { name: 'Recover vault' })).toBeVisible()
+  await expectNoSeriousAxeViolations(page)
+  await page.goto('/#/join')
+  await expect(page.getByRole('heading', { name: 'Join FamilyCare' })).toBeVisible()
+  await expectNoSeriousAxeViolations(page)
   await page.goto('/#/home')
   await page.getByRole('button', { name: 'Owner setup' }).click()
+  await expectNoSeriousAxeViolations(page)
   await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
     route.fulfill({
       status: 200,
@@ -227,10 +250,21 @@ test('passes basic accessibility scan', async ({ page }) => {
   await page.getByLabel('Fine-grained token').fill('sample-token')
   await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
   await page.getByRole('button', { name: 'Test and save' }).click()
-  const results = await new AxeBuilder({ page }).analyze()
-  expect(results.violations.filter((violation) =>
-    ['serious', 'critical'].includes(violation.impact ?? ''),
-  )).toEqual([])
+  await expectNoSeriousAxeViolations(page)
+
+  for (const route of ['/home', '/person/new', '/add', '/records', '/more', '/review', '/batch', '/new-person', '/insurance', '/insurance/not-found', '/health', '/invite', '/members', '/backup', '/ai', '/conflict', '/document/not-found']) {
+    if (route !== '/home') await page.goto(`/#${route}`)
+    await expect(page.locator('main')).toBeVisible()
+    await expectNoSeriousAxeViolations(page)
+  }
+
+  await page.getByRole('button', { name: 'Use larger text' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large')
+  await page.reload()
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('button', { name: 'Use regular text' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large')
 })
 
 test('visitor cannot reach app with no token and wrong token is rejected', async ({ page }) => {
@@ -281,6 +315,7 @@ test('upload results flow into a confirmed batch group', async ({ page }) => {
   })
   await page.getByRole('button', { name: 'Save and review files' }).click()
   await page.getByRole('button', { name: 'Continue to batch review' }).click()
+  await expectNoSeriousAxeViolations(page)
   await expect(page.getByRole('heading', { name: 'Asha Sharma' })).toBeVisible()
   await page.getByRole('button', { name: 'Confirm all' }).click()
   await expect(page.getByText('1 file(s) confirmed for Asha Sharma.', { exact: true })).toBeVisible()
@@ -345,6 +380,7 @@ test('new-person queue groups files and supports create, alias, and skip', async
   await page.getByRole('button', { name: 'Continue to batch review' }).click()
   await expect(page.getByRole('heading', { name: 'Uncertain' })).toBeVisible()
   await page.getByRole('link', { name: 'Review Inbox' }).click()
+  await expectNoSeriousAxeViolations(page)
   await page.getByLabel('Person').selectOption({ label: 'Nisha Patel' })
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect(page.getByText('Document confirmed and filed.', { exact: true })).toBeVisible()
@@ -485,6 +521,7 @@ test('insurance route saves and reloads an encrypted policy', async ({ page }) =
   await expect(matrix.getByText('Shared family floater amount; not an individual allocation.')).toHaveCount(2)
   await page.getByRole('link', { name: 'Policy details for Family Cover' }).click()
   await expect(page.getByRole('heading', { name: 'Example Health — Family Cover' })).toBeVisible()
+  await expectNoSeriousAxeViolations(page)
   await expect(page.getByRole('link', { name: 'Call 18000000000' })).toHaveAttribute('href', 'tel:18000000000')
   await expect(page.getByText('Pre-existing conditions — until 2027-01-01')).toBeVisible()
   await expect(page.getByText('2027-01-10')).toBeVisible()
@@ -660,6 +697,7 @@ test('invite verifies a member token, pulls the fixed vault, and keeps viewer ac
   await viewerPage.getByLabel('New passphrase').fill('viewer mango river lantern')
   await viewerPage.getByRole('button', { name: 'Join vault' }).click()
   await expect(viewerPage.getByRole('button', { name: 'Lock' })).toBeVisible()
+  await expectNoSeriousAxeViolations(viewerPage)
   expect(initialSnapshotFetched, viewerApiUrls.join('\n')).toBe(true)
   expect(viewerPage.url()).not.toContain('#/join/')
   await expect(viewerPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Add', exact: true })).toHaveCount(0)
@@ -719,9 +757,10 @@ test('two devices show both conflicting versions and require an explicit choice'
   await expect(page.getByRole('heading', { name: 'Sync conflict' })).toBeVisible()
   await expect(page.getByText(/Guardian A/)).toBeVisible()
   await expect(page.getByText(/Guardian B/)).toBeVisible()
+  await expectNoSeriousAxeViolations(page)
   await page.getByRole('button', { name: 'Keep mine' }).click()
   await page.getByRole('button', { name: 'Confirm mine' }).click()
-  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'FamilyCare', level: 1 })).toBeVisible()
   await page.getByRole('heading', { name: 'Ramesh Kumar Sharma' }).click()
   await expect(page.getByText('Guardian A', { exact: true })).toBeVisible()
   await memberContext.close()

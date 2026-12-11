@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { getMeta, setMeta } from '../store/db'
 import { InstallGuide } from './InstallGuide'
 
 const navItems = [
@@ -21,8 +23,37 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
   syncStatus?: string
   onSync?: () => void
 }) {
+  const [largeText, setLargeText] = useState(false)
+  const [preferenceMessage, setPreferenceMessage] = useState('')
   const visibleNavItems = navItems.filter((item) => canEdit || item.to !== '/add')
   const navColumns = canEdit ? 'grid-cols-5' : 'grid-cols-4'
+
+  useEffect(() => {
+    let active = true
+    void getMeta<boolean>('largeTextEnabled')
+      .then((enabled) => {
+        if (!active) return
+        setLargeText(enabled === true)
+        document.documentElement.dataset.textSize = enabled === true ? 'large' : 'normal'
+      })
+      .catch(() => {
+        if (active) setPreferenceMessage('Text-size preference could not be loaded.')
+      })
+    return () => { active = false }
+  }, [])
+
+  async function toggleTextSize() {
+    const enabled = !largeText
+    try {
+      await setMeta('largeTextEnabled', enabled)
+      setLargeText(enabled)
+      document.documentElement.dataset.textSize = enabled ? 'large' : 'normal'
+      setPreferenceMessage('')
+    } catch {
+      setPreferenceMessage('Text-size preference could not be saved.')
+    }
+  }
+
   return (
     <div className="min-h-screen bg-off-white text-primary">
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-surface p-6 md:block">
@@ -59,6 +90,9 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
               <div className="flex items-center gap-3">
                 {syncStatus && <p role="status" aria-live="polite" className="text-sm text-muted">{syncStatus}</p>}
                 {onSync && <button type="button" onClick={onSync} className="min-h-touch rounded-lg border border-border bg-surface px-3 py-2 text-sm">Sync now</button>}
+                <button type="button" aria-pressed={largeText} onClick={() => void toggleTextSize()} className="min-h-touch rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+                  {largeText ? 'Use regular text' : 'Use larger text'}
+                </button>
               </div>
               <button
                 type="button"
@@ -69,6 +103,7 @@ export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
               </button>
             </div>
           )}
+          {preferenceMessage && <p role="status" className="mb-3 text-sm text-muted">{preferenceMessage}</p>}
           <Outlet />
         </div>
       </main>

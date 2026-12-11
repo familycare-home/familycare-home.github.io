@@ -12,7 +12,7 @@ export function PwaUpdatePrompt() {
   if (!needRefresh && !offlineReady) return null
 
   return (
-    <aside className="fixed inset-x-3 bottom-20 z-50 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-lg md:bottom-4" aria-live="polite">
+    <aside className="mx-auto my-3 flex max-w-xl items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-lg" aria-live="polite">
       <p role="status" className="text-sm">
         {needRefresh ? 'A new FamilyCare version is ready.' : 'FamilyCare is ready to work offline.'}
       </p>

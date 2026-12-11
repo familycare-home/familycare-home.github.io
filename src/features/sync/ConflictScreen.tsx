@@ -23,11 +23,11 @@ export function ConflictScreen({ conflicts, onChoose }: ConflictScreenProps) {
             <div className="grid gap-3 sm:grid-cols-2">
               <section className="min-w-0">
                 <h3 className="font-medium">My version</h3>
-                <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">{JSON.stringify(conflict.mine, null, 2)}</pre>
+                <pre tabIndex={0} className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">{JSON.stringify(conflict.mine, null, 2)}</pre>
               </section>
               <section className="min-w-0">
                 <h3 className="font-medium">Other device version</h3>
-                <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">{JSON.stringify(conflict.theirs, null, 2)}</pre>
+                <pre tabIndex={0} className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">{JSON.stringify(conflict.theirs, null, 2)}</pre>
               </section>
             </div>
             <div className="flex flex-wrap gap-2">

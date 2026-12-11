@@ -20,6 +20,10 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
 :root[data-theme="dark"] {
   color: #e5efed;
   background: #102020;
