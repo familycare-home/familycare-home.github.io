@@ -6,10 +6,46 @@ export async function validateFile(file: File): Promise<string | null> {
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return null
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
       bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return null
+  const lower = file.name.toLowerCase()
+  if (/\.(docx|xlsx|csv|txt|zip)$/.test(lower)) return null
   if (file.type === 'image/heic' || file.name.toLowerCase().endsWith('.heic')) {
     return 'HEIC is not supported. Switch the camera to JPEG.'
   }
-  return 'Unsupported file. Use PDF, JPEG, PNG, or WebP.'
+  return 'Unsupported file. Use PDF, JPEG, PNG, WebP, DOCX, XLSX, CSV, TXT, or ZIP.'
+}
+
+export async function readDocumentText(file: File): Promise<string> {
+  const lower = file.name.toLowerCase()
+  if (lower.endsWith('.txt') || lower.endsWith('.csv')) return file.text()
+  if (lower.endsWith('.docx')) {
+    const mammoth = await import('mammoth')
+    const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })
+    return result.value
+  }
+  if (lower.endsWith('.xlsx')) {
+    const XLSX = await import('xlsx')
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' })
+    return workbook.SheetNames.map((name) =>
+      XLSX.utils.sheet_to_csv(workbook.Sheets[name]!),
+    ).join('\n')
+  }
+  if (lower.endsWith('.zip')) {
+    const JSZip = (await import('jszip')).default
+    const zip = await JSZip.loadAsync(await file.arrayBuffer())
+    const entries = Object.values(zip.files).filter((entry) => !entry.dir)
+    if (entries.length > 100) throw new Error('ZIP contains more than 100 files.')
+    let total = 0
+    const chunks: string[] = []
+    for (const entry of entries) {
+      const content = await entry.async('uint8array')
+      total += content.length
+      if (total > 20 * 1024 * 1024) throw new Error('ZIP unpacked size exceeds 20 MB.')
+      const name = entry.name.toLowerCase()
+      if (/\.(txt|csv)$/.test(name)) chunks.push(new TextDecoder().decode(content))
+    }
+    return chunks.join('\n')
+  }
+  return ''
 }
 
 export async function sha256File(file: File): Promise<string> {

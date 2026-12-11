@@ -19,6 +19,9 @@ import { InviteScreen } from './features/family/InviteScreen'
 import { JoinScreen } from './features/family/JoinScreen'
 import { BackupScreen } from './features/settings/BackupScreen'
 import { AISettings } from './features/settings/AISettings'
+import { RecoveryScreen } from './features/recovery/RecoveryScreen'
+import { BatchScreen } from './features/review/BatchScreen'
+import { NewPersonPrompt } from './features/review/NewPersonPrompt'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -44,12 +47,17 @@ export function App() {
     }
   }, [unlocked])
 
-  if (!unlocked) {
-    return <LockScreen onUnlocked={() => setUnlocked(true)} />
-  }
-
   return (
     <HashRouter>
+      {!unlocked ? (
+        <Routes>
+          <Route path="/owner/setup" element={<SetupScreen onUnlocked={() => setUnlocked(true)} />} />
+          <Route path="/recover" element={<RecoveryScreen onUnlocked={() => setUnlocked(true)} />} />
+          <Route path="/join/:box" element={<JoinScreen onUnlocked={() => setUnlocked(true)} />} />
+          <Route path="/join" element={<JoinScreen onUnlocked={() => setUnlocked(true)} />} />
+          <Route path="*" element={<LockScreen onUnlocked={() => setUnlocked(true)} />} />
+        </Routes>
+      ) : (
       <Routes>
         <Route element={<AppLayout onLocked={() => { lock(); setUnlocked(false) }} />}>
           <Route index element={<Navigate to="/home" replace />} />
@@ -71,13 +79,23 @@ export function App() {
           />
           <Route path="/insurance" element={<EmptyScreen title="Insurance" />} />
           <Route path="/more" element={<EmptyScreen title="More" />} />
-          <Route path="/setup" element={<SetupScreen />} />
+          <Route path="/setup" element={<SetupScreen onUnlocked={() => setUnlocked(true)} />} />
           <Route path="/document/:path" element={<DocumentViewer />} />
           <Route path="/review" element={<ReviewInbox documents={[]} />} />
+          <Route path="/batch" element={<BatchScreen />} />
+          <Route
+            path="/new-person"
+            element={
+              <NewPersonPrompt
+                candidate={{ name: 'Ramesh Kumar Sharma', dob: '1962-03-04', sex: 'M', fileIds: ['sample'], confidence: 0.9 }}
+                onDone={() => { window.location.hash = '#/review' }}
+              />
+            }
+          />
           <Route path="/insurance" element={<InsuranceScreen />} />
           <Route path="/health" element={<HealthScreen />} />
           <Route path="/invite" element={<InviteScreen />} />
-          <Route path="/join/:box" element={<JoinScreen />} />
+          <Route path="/join/:box" element={<JoinScreen onUnlocked={() => setUnlocked(true)} />} />
           <Route path="/backup" element={<BackupScreen />} />
           <Route path="/ai" element={<AISettings />} />
           <Route
@@ -93,6 +111,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
       </Routes>
+      )}
     </HashRouter>
   )
 }

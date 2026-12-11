@@ -3,6 +3,8 @@ import { toB64Url, utf8 } from '../../core/bytes'
 import { lock } from '../../core/crypto'
 import { getSecrets } from '../../store/session'
 import { Button } from '../../ui/Button'
+import { FAMILY_OWNER, FAMILY_REPO } from '../../core/family'
+import { testConnection } from '../setup/setup'
 
 export function InviteScreen() {
   const [role, setRole] = useState<'editor' | 'viewer'>('viewer')
@@ -12,10 +14,11 @@ export function InviteScreen() {
   async function createInvite() {
     const secrets = getSecrets()
     if (!secrets) return
+    await testConnection(secrets.token)
     const words = ['amber','birch','copper','delta','ember','forest']
     const inviteCode = words.slice(0, 6).join(' ')
     setCode(inviteCode)
-    const box = await lock({ ...secrets, role }, inviteCode)
+    const box = await lock({ ...secrets, owner: FAMILY_OWNER, repo: FAMILY_REPO, role }, inviteCode)
     setLink(`${window.location.origin}${window.location.pathname}#/join/${toB64Url(utf8(JSON.stringify(box)))}`)
   }
 

@@ -1,3 +1,5 @@
+import { FAMILY_OWNER, FAMILY_REPO, FAMILY_REPO_FULL_NAME } from '../../core/family'
+
 export class SetupError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -6,13 +8,19 @@ export class SetupError extends Error {
   }
 }
 
+export interface RepoAccess {
+  private: boolean
+  read: boolean
+  write: boolean
+}
+
 export async function testConnection(
-  owner: string,
-  repo: string,
   token: string,
   doFetch: typeof fetch = (...args) => fetch(...args),
-): Promise<void> {
-  const response = await doFetch(`https://api.github.com/repos/${owner}/${repo}`, {
+  requireWrite = false,
+): Promise<RepoAccess> {
+  if (!token.trim()) throw new SetupError(401, 'A token is required.')
+  const response = await doFetch(`https://api.github.com/repos/${FAMILY_OWNER}/${FAMILY_REPO}`, {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
@@ -22,6 +30,17 @@ export async function testConnection(
   if (response.status === 401) throw new SetupError(401, 'Token expired or invalid.')
   if (response.status === 404) throw new SetupError(404, 'Repository not found or token lacks access.')
   if (!response.ok) throw new SetupError(response.status, 'Could not test the connection.')
-  const data = await response.json() as { private?: boolean }
-  if (data.private !== true) throw new SetupError(403, 'The data repository must be private.')
+  const data = await response.json() as {
+    private?: boolean
+    full_name?: string
+    permissions?: { pull?: boolean; push?: boolean }
+  }
+  if (data.full_name !== FAMILY_REPO_FULL_NAME) {
+    throw new SetupError(404, 'The configured family vault repository was not found.')
+  }
+  if (data.private !== true) throw new SetupError(403, 'The family vault repository must be private.')
+  const read = data.permissions?.pull !== false
+  const write = data.permissions?.push === true
+  if (requireWrite && !write) throw new SetupError(403, 'Owner setup requires write access.')
+  return { private: true, read, write }
 }

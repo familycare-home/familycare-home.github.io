@@ -4,7 +4,7 @@ import type { DocumentRecord } from '../../core/types'
 import { put } from '../../store/repo'
 import { setBlob, addOutbox } from '../../store/db'
 import { getVaultKey } from '../../store/session'
-import { sha256File, shrinkImage, validateFile } from '../../ingest/files'
+import { readDocumentText, sha256File, shrinkImage, validateFile } from '../../ingest/files'
 import { Button } from '../../ui/Button'
 
 export function AddScreen() {
@@ -57,7 +57,7 @@ export function AddScreen() {
         title: file.name,
         tags: [],
         file: { path: filePath, name: file.name, mime: file.type, size: file.size, sha256 },
-        text: '',
+        text: await readDocumentText(file),
         status: 'needs_review',
       }
       await put(record)
@@ -80,7 +80,7 @@ export function AddScreen() {
         aria-label="Choose files"
         type="file"
         multiple
-        accept=".pdf,image/jpeg,image/png,image/webp,image/heic"
+        accept=".pdf,.docx,.xlsx,.csv,.txt,.zip,image/jpeg,image/png,image/webp,image/heic"
         onChange={(event) => void addFiles([...(event.target.files ?? [])])}
         className="block w-full"
       />

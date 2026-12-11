@@ -21,6 +21,8 @@
     "@tailwindcss/vite": "^4.3.5",
     "idb": "^8.0.4",
     "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "papaparse": "^5.7.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -28,7 +30,8 @@
     "recharts": "^3.11.3",
     "tailwindcss": "^4.3.5",
     "tesseract.js": "^7.0.0",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

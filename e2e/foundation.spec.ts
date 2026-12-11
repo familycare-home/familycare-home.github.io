@@ -8,8 +8,21 @@ test('responsive shell loads without console errors', async ({ page }) => {
   })
 
   await page.goto('/#/home')
-  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
-  await page.getByRole('button', { name: 'Create vault' }).click()
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
   await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).first()).toBeVisible()
 
@@ -23,8 +36,21 @@ test('responsive shell loads without console errors', async ({ page }) => {
 
 test('first run creates and unlocks a passphrase box', async ({ page }) => {
   await page.goto('/#/home')
-  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
-  await page.getByRole('button', { name: 'Create vault' }).click()
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
   await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Lock' }).click()
@@ -39,8 +65,21 @@ test('first run creates and unlocks a passphrase box', async ({ page }) => {
 
 test('creates and validates a family person', async ({ page }) => {
   await page.goto('/#/home')
-  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
-  await page.getByRole('button', { name: 'Create vault' }).click()
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
   await page.goto('/#/person/new')
   await page.getByLabel('Full name').fill('Ramesh Kumar Sharma')
   await page.getByLabel('Relation').fill('Father')
@@ -51,10 +90,40 @@ test('creates and validates a family person', async ({ page }) => {
 
 test('passes basic accessibility scan', async ({ page }) => {
   await page.goto('/#/home')
-  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
-  await page.getByRole('button', { name: 'Create vault' }).click()
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations.filter((violation) =>
     ['serious', 'critical'].includes(violation.impact ?? ''),
   )).toEqual([])
+})
+
+test('visitor cannot reach app with no token and wrong token is rejected', async ({ page }) => {
+  await page.goto('/#/home')
+  await expect(page.getByRole('button', { name: 'Join with invite' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Recover' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Owner setup' })).toBeVisible()
+  await expect(page.getByLabel('Passphrase')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
+  )
+  await page.getByLabel('Fine-grained token').fill('wrong-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await expect(page.getByRole('alert')).toContainText('Token expired or invalid')
 })

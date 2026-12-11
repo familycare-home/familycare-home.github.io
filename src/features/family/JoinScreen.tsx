@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { fromB64, fromB64Url } from '../../core/bytes'
-import { importVaultKey, lock, unlock } from '../../core/crypto'
+import { importVaultKey, lock, unlock, type LockedBox } from '../../core/crypto'
 import { setDevice } from '../../store/db'
 import { unlockSession } from '../../store/session'
 import { Button } from '../../ui/Button'
+import { validatePassphrase } from '../../core/passphrase'
+import { verifyInvite } from './invite'
 
-export function JoinScreen() {
+export function JoinScreen({ onUnlocked }: { onUnlocked?: () => void }) {
   const [code, setCode] = useState('')
   const [passphrase, setPassphrase] = useState('')
   const [message, setMessage] = useState('')
@@ -16,11 +18,15 @@ export function JoinScreen() {
       const hash = window.location.hash
       const encoded = hash.split('/join/')[1]
       if (!encoded) throw new Error('Invite link is missing.')
-      const box = JSON.parse(new TextDecoder().decode(fromB64Url(encoded)))
+      const box = JSON.parse(new TextDecoder().decode(fromB64Url(encoded))) as LockedBox
       const secrets = await unlock(box, code)
+      await verifyInvite(secrets)
+      const passphraseError = validatePassphrase(passphrase)
+      if (passphraseError) throw new Error(passphraseError)
       const key = await importVaultKey(fromB64(secrets.vaultKey))
       await setDevice(await lock(secrets, passphrase))
       unlockSession(key, secrets)
+      onUnlocked?.()
       setMessage('Joined with encrypted invite.')
       window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`)
     } catch {

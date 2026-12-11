@@ -1,29 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { fromB64, toB64 } from '../../core/bytes'
-import {
-  importVaultKey,
-  lock as lockBox,
-  newVaultKeyBytes,
-  unlock,
-  type LockedBox,
-  type Secrets,
-} from '../../core/crypto'
-import { getDevice, persistStorage, setDevice } from '../../store/db'
+import { fromB64 } from '../../core/bytes'
+import { importVaultKey, unlock, type LockedBox } from '../../core/crypto'
+import { getDevice } from '../../store/db'
 import { unlockSession } from '../../store/session'
 import { Button } from '../../ui/Button'
-import { suggestPassphrase, validatePassphrase } from '../../core/passphrase'
 
 interface LockScreenProps {
   onUnlocked: () => void
-}
-
-const firstRunSecrets: Secrets = {
-  vaultKey: '',
-  token: '',
-  owner: '',
-  repo: '',
-  role: 'editor',
-  memberName: '',
 }
 
 export function LockScreen({ onUnlocked }: LockScreenProps) {
@@ -41,31 +24,6 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
       setLoaded(true)
     })
   }, [])
-
-  async function createVault(event: FormEvent) {
-    event.preventDefault()
-    const ruleError = validatePassphrase(passphrase)
-    if (ruleError) {
-      setError(ruleError)
-      return
-    }
-    setBusy(true)
-    setError('')
-    try {
-      const rawKey = newVaultKeyBytes()
-      const key = await importVaultKey(rawKey)
-      const secrets = { ...firstRunSecrets, vaultKey: toB64(rawKey) }
-      const saved = await lockBox(secrets, passphrase)
-      await setDevice(saved)
-      await persistStorage()
-      unlockSession(key, secrets)
-      onUnlocked()
-    } catch {
-      setError('Could not create the vault.')
-    } finally {
-      setBusy(false)
-    }
-  }
 
   async function openVault(event: FormEvent) {
     event.preventDefault()
@@ -96,45 +54,49 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
     <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
       <form
         className="w-full space-y-5 rounded-xl border border-border bg-surface p-6"
-        onSubmit={box ? openVault : createVault}
+        onSubmit={openVault}
       >
         <div>
           <h1 className="text-2xl font-semibold">FamilyCare</h1>
           <p className="mt-2 text-sm text-muted">
-            {box ? 'Enter your passphrase to unlock.' : 'Create a passphrase for this vault.'}
+            {box ? 'Enter your verified passphrase to unlock.' : 'Choose a verified access path.'}
           </p>
         </div>
-        <label className="block space-y-2">
-          <span className="text-sm font-medium">Passphrase</span>
-          <input
-            type={showPassphrase ? 'text' : 'password'}
-            value={passphrase}
-            onChange={(event) => setPassphrase(event.target.value)}
-            className="min-h-touch w-full rounded-lg border border-border bg-off-white px-3 text-primary"
-            autoComplete={box ? 'current-password' : 'new-password'}
-            required
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => setShowPassphrase((current) => !current)}
-          className="min-h-touch text-sm font-medium text-primary"
-        >
-          {showPassphrase ? 'Hide' : 'Show'} passphrase
-        </button>
         {!box && (
-          <button
-            type="button"
-            onClick={() => setPassphrase(suggestPassphrase())}
-            className="min-h-touch block text-sm font-medium text-primary"
-          >
-            Suggest a 5-word passphrase
-          </button>
+          <div className="grid gap-3">
+            <Button type="button" onClick={() => { window.location.hash = '#/join' }}>Join with invite</Button>
+            <Button type="button" variant="secondary" onClick={() => { window.location.hash = '#/recover' }}>Recover</Button>
+            <Button type="button" variant="secondary" onClick={() => { window.location.hash = '#/owner/setup' }}>Owner setup</Button>
+          </div>
+        )}
+        {box && (
+          <>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium">Passphrase</span>
+              <input
+                type={showPassphrase ? 'text' : 'password'}
+                value={passphrase}
+                onChange={(event) => setPassphrase(event.target.value)}
+                className="min-h-touch w-full rounded-lg border border-border bg-off-white px-3 text-primary"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowPassphrase((current) => !current)}
+              className="min-h-touch text-sm font-medium text-primary"
+            >
+              {showPassphrase ? 'Hide' : 'Show'} passphrase
+            </button>
+          </>
         )}
         {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
-        <Button type="submit" disabled={busy} className="w-full">
-          {busy ? 'Please wait...' : box ? 'Unlock' : 'Create vault'}
-        </Button>
+        {box && (
+          <Button type="submit" disabled={busy} className="w-full">
+            {busy ? 'Please wait...' : 'Unlock'}
+          </Button>
+        )}
       </form>
     </main>
   )

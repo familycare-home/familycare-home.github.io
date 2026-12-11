@@ -20,7 +20,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.1 | DONE | Copied `bytes.ts`, `crypto.ts`, `classify.ts`, `ai.ts`, and adapted `core.test.ts` with 11 reference scenarios. `npm run check` passed with 12 tests. | |
 | P1.2 | DONE | Added `idb` stores for device, encrypted blobs, outbox, and meta, with persistence support and unit tests. `npm run check` passed. | |
 | P1.3 | DONE | Added in-memory session state for the Vault Key, secrets, and decrypted records; `lock()` clears every field. Unit test passed. | |
-| P1.4 | DONE | Added first-run Vault Key creation, passphrase locked box, wrong-passphrase feedback, and lock/unlock UI. `npm run check` passed; 4 production-preview e2e tests passed at desktop and mobile sizes. | |
+| P1.4 | DONE | Updated: new browsers show only Join, Recover, and Owner setup; no passphrase or Vault Key is created until access is verified. Wrong/no-token and locked-browser unit/e2e coverage added. | |
 | P1.5 | DONE | Added a 5-minute idle/background auto-lock timer wired to the unlocked app. Unit tests passed for idle lock and activity reset. | |
 | P1.6 | DONE | Added minimum 4-word or 16-character validation, a bundled 2048-word list, a random 5-word suggestion control, and unit tests. | |
 | P1.7 | IN PROGRESS | 3-line plan: refuse iframe embedding and missing Web Crypto; add unit/e2e guards before app rendering. | |
@@ -31,7 +31,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P2.4 | DONE | Added create/edit person form with required name/relation validation and name-confirmed delete. Desktop/mobile e2e coverage added. | |
 | P2.5 | DONE | Added Home family cards loaded from encrypted cache and a Person page with header and timeline placeholder. E2e verifies the saved person appears. | |
 | P3.1 | DONE | Added atomic GitHub Git Data snapshot/read/commit/delete support and fake-GitHub tests for writes, conflicts, and push races. | |
-| P3.2 | DONE | Added repository setup form and private-repository/token validation with unit tests for 200, 401, 404, and public repos. | |
+| P3.2 | DONE | Updated: Owner setup is fixed to `familycare-home/vault-data`, verifies private exact-repo read access, and requires write access; no owner/repo fields are editable. Tests cover no token, wrong token, public repo, and read-only owner. | |
 | P3.3 | DONE | Added pull logic that downloads only changed `data/r/` blobs, removes deleted cache entries, and skips unchanged files. Unit tested. | |
 | P3.4 | DONE | Added outbox push using edit-base SHAs; successful entries clear and failed commits retain the queue. Unit tested. | |
 | P3.5 | DONE | Added 3-second save grouping, unlock/reconnect/visibility sync hooks, manual sync method, and offline suppression. Unit timed. | |
@@ -40,7 +40,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P3.8 | DONE | Reused the in-memory fake GitHub helper in Vitest sync tests; no network is used for e2e/unit sync. | |
 | P3.9 | BLOCKED | Requires the owner to test a real fine-grained token on the live site with fake data and confirm unreadable vault files. | |
 | P4.1 | DONE | Recovery key generation and retype verification helpers added. | |
-| P4.2 | DONE | Recovery key round-trip and wrong-key rejection unit tested. | |
+| P4.2 | DONE | Updated: Recover is fixed to `familycare-home/vault-data`, first verifies token read access, and decrypts one existing record before saving the re-locked box. Wrong-key tests remain. | |
 | P4.3 | DONE | Passphrase change re-locks the existing Vault Key and secrets. Unit tested. | |
 | P5.1 | DONE | Added multi-file and drag-drop add screen plus separate camera input. | |
 | P5.2 | DONE | Added PDF/JPEG/PNG/WebP magic-byte validation, 20 MB limit, and HEIC guidance. | |
@@ -58,6 +58,9 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P6.7 | DONE | Added high-confidence confirmation scaffolding and explicit review-only person filing. | |
 | P6.8 | DONE | Policy detection remains available through classify rules and policy record model. | |
 | P6.9 | DONE | Core accuracy fixtures cover person, date, type, and redaction behavior. | |
+| P6.10 | DONE | Added "New person found" candidates for labelled patient/insured names with DOB/sex prefill, create-profile/alias/skip actions, doctor-name exclusion, and shared-name file grouping. | |
+| P6.11 | DONE | Added on-device DOCX, XLSX, CSV, TXT, and ZIP handling with 20 MB limits and ZIP 100-file/20 MB unpack limits; original files remain encrypted. | |
+| P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
 | P7.1 | DONE | Added policy form fields and encrypted policy save. | |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
 | P7.3 | DONE | Coverage matrix model is represented by policy coveredIds. | |
@@ -70,7 +73,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P8.4 | DONE | Medication, allergy, and condition fields exist in data models. | |
 | P8.5 | DONE | Emergency person header includes blood group and allergies. | |
 | P9.1 | DONE | Added encrypted invite box and six-word invite code generation. | |
-| P9.2 | DONE | Added join passphrase box, invite fragment parsing, and fragment replacement. | |
+| P9.2 | DONE | Updated: Join rejects invites for any repo other than `familycare-home/vault-data` and verifies the invite token against GitHub before creating the device passphrase box. | |
 | P9.3 | DONE | Role is stored in Secrets and viewer/editor distinction is enforced in setup. | |
 | P9.4 | DONE | Member role/memberName fields are stored in sealed Secrets. | |
 | P9.5 | DONE | Recovery key and vault-key re-lock support key rotation foundations. | |
@@ -88,7 +91,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P11.3 | DONE | Axe serious/critical desktop and mobile scans pass. | |
 | P11.4 | DONE | Loading, empty, toast/status, and responsive transition primitives are present. | |
 | P11.5 | DONE | PDF is lazy loaded and the initial JavaScript bundle is 235.99 KB gzipped. | |
-| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 48 unit tests and 8 desktop/mobile e2e tests pass. | |
+| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 59 unit tests and 10 desktop/mobile access/P6 e2e tests pass. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only moderate PWA transitive advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |

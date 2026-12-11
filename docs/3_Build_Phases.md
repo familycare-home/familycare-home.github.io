@@ -120,6 +120,9 @@ Rule: `features` may use `store`, `core`, `ui`. `core` imports nothing from the 
 | P6.7 | "Accept all high-confidence": only where person, date, type are all >= 0.8; shows the list first | Test |
 | P6.8 | If a policy is detected, open a pre-filled policy form (insurer, number, sum insured, dates by label) for the user to check | Fixture test |
 | P6.9 | Accuracy test: 15 generated fixtures with known answers. Report score. A wrong **person** guess is a failure; an empty guess is acceptable | 0 wrong persons |
+| P6.10 | New person detection: labelled patient/insured names that match nobody show "New person found" with name, DOB and sex prefilled; offer Create profile, existing-person alias, or Skip; never use doctor names; group files sharing the name | Unit/e2e test: grouped files and all three choices |
+| P6.11 | More file types: DOCX, XLSX, CSV, TXT and ZIP; read on device, keep originals, limit ZIP to 100 files and 20 MB unpacked | Unit tests for text extraction and limits |
+| P6.12 | Batch screen after upload: group files by person; Confirm all for high-confidence groups; uncertain groups remain in Review Inbox | Unit/e2e grouping test |
 
 ## P7 - Insurance
 **You can now:** see who is covered by what and what expires.
