@@ -96,6 +96,59 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
 | P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |
+| P13.1 | IN PROGRESS | 3-line plan: audit every task evidence and rerun check/e2e; write AUDIT.md with pass/fail/not-testable status; fix failures worst first. | |
+| P13.2 | TODO | | |
+| P13.3 | TODO | | |
+| P13.4 | TODO | | |
+| P13.5 | TODO | | |
+| P13.6 | TODO | | |
+| P13.7 | BLOCKED | Requires real owner phone/laptop testing. | |
+| P14.1 | TODO | | |
+| P14.2 | TODO | | |
+| P14.3 | TODO | | |
+| P14.4 | TODO | | |
+| P14.5 | TODO | | |
+| P14.6 | TODO | | |
+| P14.7 | BLOCKED | Requires owner backup/export/restore on an empty test repo. | |
+| P15.1 | TODO | | |
+| P15.2 | TODO | | |
+| P15.3 | TODO | | |
+| P15.4 | TODO | | |
+| P15.5 | TODO | | |
+| P15.6 | TODO | | |
+| P15.7 | TODO | | |
+| P15.8 | TODO | | |
+| P15.9 | TODO | | |
+| P15.10 | TODO | | |
+| P15.11 | BLOCKED | Requires a parent to complete unaided journeys. | |
+| P16.1 | TODO | | |
+| P16.2 | TODO | | |
+| P16.3 | TODO | | |
+| P16.4 | TODO | | |
+| P16.5 | TODO | | |
+| P16.6 | TODO | | |
+| P16.7 | TODO | | |
+| P16.8 | TODO | | |
+| P16.9 | TODO | | |
+| P16.10 | TODO | | |
+| P16.11 | TODO | | |
+| P16.12 | BLOCKED | Requires owner upload of 20 real documents. | |
+| P17.1 | TODO | | |
+| P17.2 | TODO | | |
+| P17.3 | TODO | | |
+| P17.4 | TODO | | |
+| P17.5 | TODO | | |
+| P17.6 | TODO | | |
+| P17.7 | TODO | | |
+| P17.8 | TODO | | |
+| P17.9 | TODO | | |
+| P17.10 | BLOCKED | Per-person privacy requires owner design checkpoint before code. | |
+| P18.1 | TODO | | |
+| P18.2 | TODO | | |
+| P18.3 | TODO | | |
+| P18.4 | TODO | | |
+| P18.5 | TODO | | |
+| P18.6 | TODO | | |
 
 ## Blockers / questions for the owner
 - none
