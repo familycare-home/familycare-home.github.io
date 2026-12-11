@@ -35,3 +35,14 @@ test('first run creates and unlocks a passphrase box', async ({ page }) => {
   await page.getByRole('button', { name: 'Unlock' }).click()
   await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
 })
+
+test('creates and validates a family person', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Create vault' }).click()
+  await page.goto('/#/add')
+  await page.getByLabel('Full name').fill('Ramesh Kumar Sharma')
+  await page.getByLabel('Relation').fill('Father')
+  await page.getByRole('button', { name: 'Save person' }).click()
+  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+})
