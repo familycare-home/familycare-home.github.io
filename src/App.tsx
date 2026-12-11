@@ -7,6 +7,7 @@ import { createAutoLockTimer } from './store/autolock'
 import { PersonForm } from './features/person/PersonForm'
 import { HomeScreen } from './features/home/HomeScreen'
 import { PersonPage } from './features/person/PersonPage'
+import { SetupScreen } from './features/setup/SetupScreen'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -59,6 +60,7 @@ export function App() {
           />
           <Route path="/insurance" element={<EmptyScreen title="Insurance" />} />
           <Route path="/more" element={<EmptyScreen title="More" />} />
+          <Route path="/setup" element={<SetupScreen />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
       </Routes>
