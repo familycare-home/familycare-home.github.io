@@ -1,11 +1,11 @@
 # Progress
-Current task: P7.3
+Current task: P7.4
 Last updated: 2026-12-11
-Next exact step: Build a responsive people-by-policies coverage matrix and test that floater amounts are not summed per person.
+Next exact step: Add a policy detail view for attached documents, helpline, and waiting periods, with a browser test.
 
 ## Current plan
-1. Build the coverage matrix from encrypted people and policy records.
-2. Show covered members and each policy's sum insured without inventing per-person floater amounts.
+1. Add a dedicated policy detail route and load its encrypted record.
+2. Verify linked documents, a telephone helpline, and waiting-period details.
 3. Continue through remaining acceptance criteria; keep owner-only checks blocked.
 
 ## Tasks
@@ -61,10 +61,10 @@ Next exact step: Build a responsive people-by-policies coverage matrix and test 
 | P6.11 | DONE | DOCX/XLSX/CSV/TXT inside ZIP are read on-device; 100-file/20 MB unpacked size is checked before decompression; the original encrypted upload is retained. `npm.cmd run check`: 73 tests passed; serial Playwright: 16 desktop/mobile tests passed. | 47f9624 |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
 | P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | 35bee54 |
-| P7.1 | DONE | Added every PolicyRecord field, validation, holder and multi-member selection, waiting periods, and document attachment; e2e verifies encrypted save and reload after lock/unlock. `npm.cmd run check`: 74 tests passed; serial Playwright: 18 desktop/mobile tests passed. | |
+| P7.1 | DONE | Added every PolicyRecord field, validation, holder and multi-member selection, waiting periods, and document attachment; e2e verifies encrypted save and reload after lock/unlock. `npm.cmd run check`: 74 tests passed; serial Playwright: 18 desktop/mobile tests passed. | 809eac0 |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
-| P7.3 | IN PROGRESS | 3-line plan: derive matrix rows from people and coveredIds; display each policy sum insured separately; test mobile layout and floater non-addition. | |
-| P7.4 | TODO | Policy details, helpline links, and waiting-period UI are not implemented. | |
+| P7.3 | DONE | Added responsive people-by-policies coverage cards and displays each policy's sum insured without summing a floater amount per person. `npm.cmd run check`: 75 tests passed; serial Playwright: 18 desktop/mobile tests passed. | |
+| P7.4 | IN PROGRESS | 3-line plan: add a policy detail route; load linked encrypted policy/documents; test helpline and waiting-period details. | |
 | P7.5 | TODO | Claims create/status/amount/document UI is not implemented; only the model exists. | |
 | P7.6 | TODO | Home reminders and policy-number-free calendar export are not implemented; only date helpers exist. | |
 | P7.8 | DONE | Removed the duplicate placeholder route; policies and people load from encrypted records, save with valid holder/covered IDs, and reload after lock/unlock. Typecheck/lint/73 unit tests/build passed; insurance persistence e2e passed. | 3b44059 |
@@ -155,4 +155,4 @@ Next exact step: Build a responsive people-by-policies coverage matrix and test 
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P7.3-P7.6 are not implemented to their full acceptance criteria.
+- P7.4-P7.6 are not implemented to their full acceptance criteria.

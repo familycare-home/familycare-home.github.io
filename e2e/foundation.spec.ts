@@ -334,6 +334,9 @@ test('insurance route saves and reloads an encrypted policy', async ({ page }) =
   await expect(page.getByRole('status')).toContainText('Policy saved encrypted.')
   await expect(page.getByRole('heading', { name: 'Example Health — Family Cover' })).toBeVisible()
   await expect(page.getByText('Covered: Asha Sharma, Ramesh Sharma')).toBeVisible()
+  const matrix = page.getByRole('region', { name: 'Coverage matrix' })
+  await expect(matrix.getByText('Policy sum insured: 500,000')).toHaveCount(2)
+  await expect(matrix.getByText('Shared family floater amount; not an individual allocation.')).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Lock' }).click()
   await page.getByLabel('Passphrase').fill('mango river lantern copper seven')

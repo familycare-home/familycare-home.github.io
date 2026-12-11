@@ -4,6 +4,7 @@ import { renewalStatus } from '../../core/types'
 import { get, put } from '../../store/repo'
 import { listBlobPaths } from '../../store/db'
 import { PolicyForm } from './PolicyForm'
+import { buildCoverageRows } from './coverage'
 
 export function InsuranceScreen() {
   const [policies, setPolicies] = useState<PolicyRecord[]>([])
@@ -40,6 +41,26 @@ export function InsuranceScreen() {
       <h1 className="text-2xl font-semibold">Insurance</h1>
       <PolicyForm people={people} documents={documents} onSave={savePolicy} />
       {message && <p role="alert">{message}</p>}
+      <section aria-label="Coverage matrix" className="space-y-3">
+        <h2 className="text-xl font-semibold">Coverage matrix</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {buildCoverageRows(people, policies).map((row) => (
+            <article key={row.personId} className="space-y-2 rounded-xl border border-border bg-surface p-4">
+              <h3 className="font-semibold">{row.personName}</h3>
+              {row.policies.length === 0 && <p className="text-sm text-muted">No policies cover this person.</p>}
+              {row.policies.map((policy) => (
+                <div key={policy.id} className="border-t border-border pt-2">
+                  <p>{policy.insurer} — {policy.planName}</p>
+                  <p>Policy sum insured: {policy.sumInsured.toLocaleString()}</p>
+                  {policy.policyType === 'floater' && (
+                    <p className="text-sm text-muted">Shared family floater amount; not an individual allocation.</p>
+                  )}
+                </div>
+              ))}
+            </article>
+          ))}
+        </div>
+      </section>
       <div className="grid gap-3 sm:grid-cols-2">
         {policies.map((policy) => {
           const status = renewalStatus(policy, new Date().toISOString().slice(0, 10))
