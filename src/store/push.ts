@@ -6,8 +6,18 @@ export interface PushStore {
 }
 
 export async function pushOutbox(store: PushStore, base: Snapshot): Promise<Snapshot> {
-  const entries = await listOutbox()
-  if (entries.length === 0) return base
+  const queued = await listOutbox()
+  if (queued.length === 0) return base
+
+  const latestByPath = new Map<string, (typeof queued)[number]>()
+  for (const entry of queued.sort((a, b) => a.createdAt - b.createdAt)) {
+    const previous = latestByPath.get(entry.path)
+    latestByPath.set(entry.path, {
+      ...entry,
+      baseSha: previous?.baseSha ?? entry.baseSha,
+    })
+  }
+  const entries = [...latestByPath.values()]
 
   const files = new Map(base.files)
   for (const entry of entries) {
@@ -20,6 +30,6 @@ export async function pushOutbox(store: PushStore, base: Snapshot): Promise<Snap
     data: entry.type === 'delete' ? null : new Uint8Array(entry.data ?? []),
   }))
   const next = await store.commit(editBase, changes)
-  for (const entry of entries) await deleteOutbox(entry.id)
+  for (const entry of queued) await deleteOutbox(entry.id)
   return next
 }

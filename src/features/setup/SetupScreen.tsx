@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { toB64 } from '../../core/bytes'
 import { importVaultKey, lock as lockBox, newVaultKeyBytes, type Secrets } from '../../core/crypto'
-import { persistStorage, setDevice } from '../../store/db'
+import { persistStorage, setDevice, setMeta } from '../../store/db'
 import { unlockSession } from '../../store/session'
-import { testConnection } from './setup'
+import { initializeOwnerVault } from './setup'
 import { Button } from '../../ui/Button'
 import { validatePassphrase } from '../../core/passphrase'
 import { FAMILY_OWNER, FAMILY_REPO } from '../../core/family'
@@ -22,7 +22,7 @@ export function SetupScreen({ onUnlocked }: { onUnlocked?: () => void }) {
       return
     }
     try {
-      await testConnection(token, undefined, true)
+      const snapshot = await initializeOwnerVault(token)
       const rawKey = newVaultKeyBytes()
       const vaultKey = await importVaultKey(rawKey)
       const secrets: Secrets = {
@@ -35,6 +35,7 @@ export function SetupScreen({ onUnlocked }: { onUnlocked?: () => void }) {
       }
       const saved = await lockBox(secrets, passphrase)
       await setDevice(saved)
+      await setMeta('syncSnapshot', snapshot)
       await persistStorage()
       unlockSession(vaultKey, secrets)
       setMessage('Private repository connected.')

@@ -5,6 +5,8 @@ import { LockScreen } from './features/lock/LockScreen'
 import { getSecrets, isUnlocked, lock } from './store/session'
 import { createAutoLockTimer } from './store/autolock'
 import { createSyncScheduler } from './store/syncEngine'
+import { syncVault } from './store/vaultSync'
+import { ConflictError, GitHubError, friendlyGitHubError } from './store/sync'
 import { PersonForm } from './features/person/PersonForm'
 import { HomeScreen } from './features/home/HomeScreen'
 import { PersonPage } from './features/person/PersonPage'
@@ -55,7 +57,28 @@ function EditorOnly({ canEdit, children }: { canEdit: boolean; children: ReactNo
 
 export function App() {
   const [unlocked, setUnlocked] = useState(isUnlocked())
+  const [syncStatus, setSyncStatus] = useState('')
   const canEdit = getSecrets()?.role === 'editor'
+
+  const syncNow = async () => {
+    if (!navigator.onLine) {
+      setSyncStatus('Offline. Changes are saved on this device and will sync when reconnected.')
+      return
+    }
+    setSyncStatus('Syncing encrypted records…')
+    try {
+      const result = await syncVault()
+      setSyncStatus(`Synced. ${result.uploaded} change(s) sent, ${result.downloaded} record(s) received.`)
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        setSyncStatus('Sync conflict. Local changes are preserved; resolve the conflict before syncing again.')
+      } else if (error instanceof GitHubError) {
+        setSyncStatus(friendlyGitHubError(error.status))
+      } else {
+        setSyncStatus('Sync could not finish. Check your connection and try again.')
+      }
+    }
+  }
 
   useEffect(() => {
     if (!unlocked) return
@@ -63,8 +86,9 @@ export function App() {
       lock()
       setUnlocked(false)
     })
-    const sync = createSyncScheduler(async () => undefined)
-    void sync.syncNow()
+    const sync = createSyncScheduler(syncNow)
+    if (navigator.onLine) void sync.syncNow()
+    else void syncNow()
     return () => {
       timer.dispose()
       sync.dispose()
@@ -83,7 +107,7 @@ export function App() {
         </Routes>
       ) : (
       <Routes>
-        <Route element={<AppLayout canEdit={canEdit} onLocked={() => { lock(); setUnlocked(false) }} />}>
+        <Route element={<AppLayout canEdit={canEdit} syncStatus={syncStatus} onSync={() => void syncNow()} onLocked={() => { lock(); setUnlocked(false) }} />}>
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomeScreen />} />
           <Route path="/person/:id" element={<PersonPage />} />

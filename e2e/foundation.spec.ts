@@ -2,6 +2,76 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import JSZip from 'jszip'
 
+test.beforeEach(async ({ page }) => {
+  let sequence = 0
+  let head = 'empty-commit'
+  const blobs = new Map<string, string>()
+  const trees = new Map<string, Map<string, string>>([['empty-tree', new Map()]])
+  const commits = new Map<string, { tree: string; parent?: string }>([['empty-commit', { tree: 'empty-tree' }]])
+  await page.route('https://api.github.com/**', async (route) => {
+    const url = new URL(route.request().url())
+    const path = url.pathname.replace('/repos/familycare-home/vault-data', '')
+    const method = route.request().method()
+    const body = method === 'POST' || method === 'PATCH'
+      ? route.request().postDataJSON() as {
+          content?: string
+          base_tree?: string
+          tree?: { path: string; sha: string | null }[] | string
+          parents?: string[]
+          sha?: string
+        }
+      : {}
+    if (path === '/git/ref/heads/main') {
+      await route.fulfill({ status: 200, json: { object: { sha: head } } })
+    } else if (path.startsWith('/git/commits/')) {
+      const commit = commits.get(path.slice('/git/commits/'.length))
+      await route.fulfill(commit
+        ? { status: 200, json: { tree: { sha: commit.tree } } }
+        : { status: 404, json: {} })
+    } else if (path === '/git/blobs' && method === 'POST') {
+      const sha = `blob-${++sequence}`
+      blobs.set(sha, body.content ?? '')
+      await route.fulfill({ status: 201, json: { sha } })
+    } else if (path.startsWith('/git/blobs/')) {
+      const content = blobs.get(path.slice('/git/blobs/'.length))
+      await route.fulfill(content
+        ? { status: 200, json: { content } }
+        : { status: 404, json: {} })
+    } else if (path === '/git/trees' && method === 'POST') {
+      const files = new Map(trees.get(body.base_tree ?? '') ?? [])
+      for (const entry of Array.isArray(body.tree) ? body.tree : []) {
+        if (entry.sha === null) files.delete(entry.path)
+        else files.set(entry.path, entry.sha)
+      }
+      const sha = `tree-${++sequence}`
+      trees.set(sha, files)
+      await route.fulfill({ status: 201, json: { sha } })
+    } else if (path.startsWith('/git/trees/')) {
+      const tree = trees.get(path.slice('/git/trees/'.length))
+      await route.fulfill(tree
+        ? { status: 200, json: { truncated: false, tree: [...tree].map(([entryPath, sha]) => ({ path: entryPath, sha, type: 'blob' })) } }
+        : { status: 404, json: {} })
+    } else if (path === '/git/commits' && method === 'POST') {
+      const sha = `commit-${++sequence}`
+      commits.set(sha, { tree: String(body.tree), parent: body.parents?.[0] })
+      await route.fulfill({ status: 201, json: { sha } })
+    } else if (path === '/git/refs/heads/main' && method === 'PATCH') {
+      const next = commits.get(body.sha ?? '')
+      if (!next || next.parent !== head) {
+        await route.fulfill({ status: 422, json: { message: 'not a fast forward' } })
+      } else {
+        head = body.sha!
+        await route.fulfill({ status: 200, json: {} })
+      }
+    } else {
+      await route.fulfill({
+        status: 200,
+        json: { full_name: 'familycare-home/vault-data', private: true, permissions: { pull: true, push: true } },
+      })
+    }
+  })
+})
+
 test('responsive shell loads without console errors', async ({ page }) => {
   const consoleErrors: string[] = []
   page.on('console', (message) => {
@@ -162,7 +232,7 @@ test('upload results flow into a confirmed batch group', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue to batch review' }).click()
   await expect(page.getByRole('heading', { name: 'Asha Sharma' })).toBeVisible()
   await page.getByRole('button', { name: 'Confirm all' }).click()
-  await expect(page.getByRole('status')).toContainText('1 file(s) confirmed for Asha Sharma.')
+  await expect(page.getByText('1 file(s) confirmed for Asha Sharma.', { exact: true })).toBeVisible()
 })
 
 test('new-person queue groups files and supports create, alias, and skip', async ({ page }) => {
@@ -226,7 +296,7 @@ test('new-person queue groups files and supports create, alias, and skip', async
   await page.getByRole('link', { name: 'Review Inbox' }).click()
   await page.getByLabel('Person').selectOption({ label: 'Nisha Patel' })
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
-  await expect(page.getByRole('status')).toContainText('Document confirmed and filed.')
+  await expect(page.getByText('Document confirmed and filed.', { exact: true })).toBeVisible()
 })
 
 test('reads XLSX data inside ZIP on device and keeps the original archive', async ({ page }) => {
@@ -342,7 +412,7 @@ test('insurance route saves and reloads an encrypted policy', async ({ page }) =
   )
   expect(invalidFields).toEqual([])
   await page.getByRole('button', { name: 'Add policy' }).click()
-  await expect(page.getByRole('status')).toContainText('Policy saved encrypted.')
+  await expect(page.getByText('Policy saved encrypted.', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Example Health — Family Cover' })).toBeVisible()
   await expect(page.getByText('Covered: Asha Sharma, Ramesh Sharma')).toBeVisible()
   await page.getByLabel('Claim policy').selectOption({ label: 'Example Health — Family Cover' })
@@ -430,7 +500,7 @@ test('health views file edited labs, filter timelines, manage medications, and p
   await page.getByLabel('Lab unit 1').fill('%')
   await page.getByLabel('Lab range 1').fill('4.0-5.6 %')
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
-  await expect(page.getByRole('status')).toContainText('Document confirmed and filed.')
+  await expect(page.getByText('Document confirmed and filed.', { exact: true })).toBeVisible()
 
   await page.goto('/#/home')
   await page.getByRole('heading', { name: 'Asha Sharma' }).click()

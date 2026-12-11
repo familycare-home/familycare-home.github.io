@@ -1,4 +1,5 @@
 import { FAMILY_OWNER, FAMILY_REPO, FAMILY_REPO_FULL_NAME } from '../../core/family'
+import { GitHubStore, type Snapshot } from '../../store/sync'
 
 export class SetupError extends Error {
   status: number
@@ -44,4 +45,22 @@ export async function testConnection(
   if (!read) throw new SetupError(403, 'The token does not have read access to the family vault.')
   if (requireWrite && !write) throw new SetupError(403, 'Owner setup requires write access.')
   return { private: true, read, write }
+}
+
+export async function initializeOwnerVault(
+  token: string,
+  doFetch: typeof fetch = (...args) => fetch(...args),
+): Promise<Snapshot> {
+  await testConnection(token, doFetch, true)
+  const store = new GitHubStore({
+    owner: FAMILY_OWNER,
+    repo: FAMILY_REPO,
+    branch: 'main',
+    token,
+  }, doFetch)
+  const snapshot = await store.snapshot()
+  if ([...snapshot.files.keys()].some((path) => path.startsWith('data/'))) {
+    throw new SetupError(409, 'This vault already contains data. Use Recover or Join instead of creating a new key.')
+  }
+  return snapshot
 }

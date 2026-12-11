@@ -1,12 +1,12 @@
 # Progress
-Current task: P3.5
+Current task: P3.6
 Last updated: 2026-12-11
-Next exact step: Replace the app's no-op sync callback with the real fixed-vault sync flow, then test save, reconnect, manual sync, and conflict preservation.
+Next exact step: Connect ConflictError to a review surface that decrypts the local and remote versions and requires an explicit mine/theirs choice.
 
 ## Current plan
-1. Complete and verify fixed-vault invites, role enforcement, member records, and backup restore.
-2. Record the P9.5 repository-rotation conflict; do not move away from the fixed vault.
-3. Audit AI and later phase claims; keep owner-only checks blocked.
+1. Wire fixed-vault sync on save, reconnect, visibility, unlock, and manual request; preserve queued local writes.
+2. Implement explicit local/remote conflict resolution without automatic overwrite.
+3. Continue the phase audit; keep owner-only checks and repository rotation blocked.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
@@ -30,10 +30,10 @@ Next exact step: Replace the app's no-op sync callback with the real fixed-vault
 | P2.4 | DONE | Added create/edit person form with required name/relation validation and name-confirmed delete. Desktop/mobile e2e coverage added. | |
 | P2.5 | DONE | Added Home family cards loaded from encrypted cache and a Person page with header and timeline placeholder. E2e verifies the saved person appears. | |
 | P3.1 | DONE | Added atomic GitHub Git Data snapshot/read/commit/delete support and fake-GitHub tests for writes, conflicts, and push races. | |
-| P3.2 | DONE | Updated: Owner setup is fixed to `familycare-home/vault-data`, verifies private exact-repo read access, and requires write access; no owner/repo fields are editable. Tests cover no token, wrong token, public repo, and read-only owner. | |
+| P3.2 | DONE | Owner setup is fixed to `familycare-home/vault-data`, verifies private exact-repo read/write access, reads the branch snapshot before key generation, and refuses an existing `data/` tree. Tests cover invalid access and existing data. | |
 | P3.3 | DONE | Added pull logic that downloads only changed `data/r/` blobs, removes deleted cache entries, and skips unchanged files. Unit tested. | |
 | P3.4 | DONE | Added outbox push using edit-base SHAs; successful entries clear and failed commits retain the queue. Unit tested. | |
-| P3.5 | IN PROGRESS | Scheduler supports save grouping, reconnect, visibility, and manual triggers, but App still passes a no-op callback; real vault sync is not wired. | |
+| P3.5 | DONE | Replaced the no-op with real fixed-vault snapshot/pull/push; save events debounce 3 seconds, and unlock, reconnect, visibility, and manual sync work. Outbox writes coalesce; failures/conflicts retain local writes. `npm.cmd run check`: 90 tests passed; serial Playwright: 22 desktop/mobile tests passed. | |
 | P3.6 | IN PROGRESS | Conflict model and placeholder screen exist, but conflicts are not yet surfaced with actual local/remote record versions or connected to sync. | |
 | P3.7 | DONE | Added friendly 401, 403/404, 429, and generic sync errors with unit coverage. | |
 | P3.8 | DONE | Reused the in-memory fake GitHub helper in Vitest sync tests; no network is used for e2e/unit sync. | |

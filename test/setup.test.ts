@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { testConnection, SetupError } from '../src/features/setup/setup'
+import { initializeOwnerVault, testConnection, SetupError } from '../src/features/setup/setup'
 
 function response(status: number, body: unknown = {}) {
   return new Response(JSON.stringify(body), { status })
@@ -37,5 +37,30 @@ describe('repository setup', () => {
     await expect(testConnection('token', async () =>
       response(200, { full_name: 'familycare-home/vault-data', private: true, permissions: { push: true } }),
     )).rejects.toMatchObject({ status: 403 })
+  })
+
+  test('owner setup refuses an existing data tree before creating a vault key', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input)
+      if (url.endsWith('/repos/familycare-home/vault-data')) {
+        return response(200, {
+          full_name: 'familycare-home/vault-data',
+          private: true,
+          permissions: { pull: true, push: true },
+        })
+      }
+      if (url.endsWith('/git/ref/heads/main')) return response(200, { object: { sha: 'commit' } })
+      if (url.endsWith('/git/commits/commit')) return response(200, { tree: { sha: 'tree' } })
+      if (url.endsWith('/git/trees/tree?recursive=1')) {
+        return response(200, {
+          truncated: false,
+          tree: [{ path: 'data/r/existing.enc', type: 'blob', sha: 'blob-sha' }],
+        })
+      }
+      return response(404)
+    }
+
+    await expect(initializeOwnerVault('token', fetcher))
+      .rejects.toMatchObject({ status: 409, message: expect.stringContaining('Recover or Join') })
   })
 })

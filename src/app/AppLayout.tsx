@@ -14,7 +14,12 @@ function toggleTheme() {
   root.dataset.theme = nextTheme
 }
 
-export function AppLayout({ onLocked, canEdit = true }: { onLocked?: () => void; canEdit?: boolean }) {
+export function AppLayout({ onLocked, canEdit = true, syncStatus, onSync }: {
+  onLocked?: () => void
+  canEdit?: boolean
+  syncStatus?: string
+  onSync?: () => void
+}) {
   const visibleNavItems = navItems.filter((item) => canEdit || item.to !== '/add')
   const navColumns = canEdit ? 'grid-cols-5' : 'grid-cols-4'
   return (
@@ -48,7 +53,11 @@ export function AppLayout({ onLocked, canEdit = true }: { onLocked?: () => void;
       <main className="min-h-screen px-4 pb-24 pt-6 md:ml-64 md:px-8 md:pb-8">
         <div className="mx-auto max-w-5xl">
           {onLocked && (
-            <div className="mb-4 flex justify-end">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                {syncStatus && <p role="status" aria-live="polite" className="text-sm text-muted">{syncStatus}</p>}
+                {onSync && <button type="button" onClick={onSync} className="min-h-touch rounded-lg border border-border bg-surface px-3 py-2 text-sm">Sync now</button>}
+              </div>
               <button
                 type="button"
                 onClick={onLocked}

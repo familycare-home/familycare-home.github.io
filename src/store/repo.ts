@@ -1,8 +1,10 @@
 import { utf8, fromUtf8 } from '../core/bytes'
 import { open, seal } from '../core/crypto'
 import type { VaultRecord } from '../core/types'
-import { addOutbox, deleteBlob, getBlob, setBlob } from './db'
+import { addOutbox, deleteBlob, getBlob, getMeta, setBlob } from './db'
 import { getSecrets, getVaultKey } from './session'
+import type { Snapshot } from './sync'
+import { requestSync } from './syncEngine'
 
 export function recordPath(id: string): string {
   return `data/r/${id}.enc`
@@ -21,14 +23,16 @@ export async function put(record: VaultRecord, baseSha?: string): Promise<VaultR
   const path = recordPath(record.id)
   const encrypted = await seal(key, path, utf8(JSON.stringify(record)))
   await setBlob(path, encrypted)
+  const snapshot = await getMeta<Snapshot>('syncSnapshot')
   await addOutbox({
     id: crypto.randomUUID(),
     path,
     type: 'put',
-    baseSha,
+    baseSha: baseSha ?? snapshot?.files.get(path),
     data: encrypted,
     createdAt: Date.now(),
   })
+  requestSync()
   return record
 }
 
@@ -54,12 +58,14 @@ export async function list<T extends VaultRecord = VaultRecord>(ids: string[]): 
 export async function remove(id: string, baseSha?: string): Promise<void> {
   assertWritable()
   const path = recordPath(id)
+  const snapshot = await getMeta<Snapshot>('syncSnapshot')
   await deleteBlob(path)
   await addOutbox({
     id: crypto.randomUUID(),
     path,
     type: 'delete',
-    baseSha,
+    baseSha: baseSha ?? snapshot?.files.get(path),
     createdAt: Date.now(),
   })
+  requestSync()
 }

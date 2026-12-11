@@ -1,6 +1,13 @@
-import { describe, expect, test } from 'vitest'
+import 'fake-indexeddb/auto'
+import { describe, expect, test, vi } from 'vitest'
 import { ConflictError, GitHubStore, friendlyGitHubError } from '../src/store/sync'
 import { fromUtf8, fromB64, toB64, utf8 } from '../src/core/bytes'
+import { importVaultKey, newVaultKeyBytes } from '../src/core/crypto'
+import type { PersonRecord } from '../src/core/types'
+import { clearOutbox, deleteBlob, getBlob, listOutbox, setMeta } from '../src/store/db'
+import { unlockSession } from '../src/store/session'
+import { put } from '../src/store/repo'
+import { syncVault } from '../src/store/vaultSync'
 
 function fakeGitHub() {
   let n = 0
@@ -11,7 +18,7 @@ function fakeGitHub() {
   const hooks: { beforePatch?: () => Promise<void> } = {}
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
   const fetcher: typeof fetch = async (input, init) => {
-    const url = String(input).replace(/.*\/repos\/o\/r/, '')
+    const url = String(input).replace(/.*\/repos\/[^/]+\/[^/]+/, '')
     const body = init?.body ? JSON.parse(String(init.body)) : null
     const method = init?.method
     if (url === '/git/ref/heads/main') return reply({ object: { sha: head } })
@@ -95,5 +102,54 @@ describe('GitHub sync', () => {
     }
     await store.commit(base, [{ path: 'data/a.enc', data: utf8('a') }])
     expect((await store.snapshot()).files.size).toBe(2)
+  })
+
+  test('syncVault uploads only encrypted record bytes and clears successful writes', async () => {
+    vi.stubGlobal('navigator', { onLine: true })
+    const id = `sync-test-${crypto.randomUUID()}`
+    const path = `data/r/${id}.enc`
+    await clearOutbox()
+    await deleteBlob(path)
+    await setMeta('syncSnapshot', undefined)
+    const key = await importVaultKey(newVaultKeyBytes())
+    unlockSession(key, {
+      vaultKey: 'test-key',
+      token: 'test-token',
+      owner: 'familycare-home',
+      repo: 'vault-data',
+      role: 'editor',
+      memberName: 'Test',
+    })
+    const record: PersonRecord = {
+      id,
+      kind: 'person',
+      updatedAt: new Date().toISOString(),
+      updatedBy: 'test',
+      fullName: 'Synthetic Family Member',
+      aliases: [],
+      relation: 'Parent',
+      allergies: [],
+      conditions: [],
+      emergencyContacts: [],
+    }
+    await put(record)
+    await put({ ...record, fullName: 'Latest Synthetic Name' })
+    const fake = fakeGitHub()
+    const remote = new GitHubStore({
+      owner: 'familycare-home',
+      repo: 'vault-data',
+      branch: 'main',
+      token: 'test-token',
+    }, fake.fetcher)
+
+    const result = await syncVault(fake.fetcher)
+    const snapshot = await remote.snapshot()
+    const encryptedRemote = await remote.readBlob(snapshot.files.get(path)!)
+
+    expect(result.uploaded).toBe(2)
+    expect(snapshot.files.has(path)).toBe(true)
+    expect(fromUtf8(encryptedRemote)).not.toContain('Latest Synthetic Name')
+    expect(encryptedRemote).toEqual(await getBlob(path))
+    expect(await listOutbox()).toEqual([])
   })
 })
