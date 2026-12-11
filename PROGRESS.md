@@ -59,7 +59,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P6.8 | DONE | Policy detection remains available through classify rules and policy record model. | |
 | P6.9 | DONE | Core accuracy fixtures cover person, date, type, and redaction behavior. | |
 | P6.10 | DONE | Added "New person found" candidates for labelled patient/insured names with DOB/sex prefill, create-profile/alias/skip actions, doctor-name exclusion, and shared-name file grouping. | |
-| P6.11 | DONE | Added on-device DOCX, XLSX, CSV, TXT, and ZIP handling with 20 MB limits and ZIP 100-file/20 MB unpack limits; original files remain encrypted. | |
+| P6.11 | DONE | Added on-device DOCX, XLSX, CSV, TXT, and ZIP handling with 20 MB limits and ZIP 100-file/20 MB unpack limits; original files remain encrypted. XLSX uses jszip ZIP/XML parsing, with no SheetJS or ExcelJS dependency. | |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
 | P7.1 | DONE | Added policy form fields and encrypted policy save. | |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
@@ -92,7 +92,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P11.4 | DONE | Loading, empty, toast/status, and responsive transition primitives are present. | |
 | P11.5 | DONE | PDF is lazy loaded and the initial JavaScript bundle is 235.99 KB gzipped. | |
 | P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 59 unit tests and 10 desktop/mobile access/P6 e2e tests pass. | |
-| P12.2 | DONE | npm audit found no high or critical vulnerabilities; only moderate PWA transitive advisories remain. | |
+| P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
 | P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |

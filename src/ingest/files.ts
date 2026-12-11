@@ -23,11 +23,35 @@ export async function readDocumentText(file: File): Promise<string> {
     return result.value
   }
   if (lower.endsWith('.xlsx')) {
-    const XLSX = await import('xlsx')
-    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' })
-    return workbook.SheetNames.map((name) =>
-      XLSX.utils.sheet_to_csv(workbook.Sheets[name]!),
-    ).join('\n')
+    const JSZip = (await import('jszip')).default
+    const zip = await JSZip.loadAsync(await file.arrayBuffer())
+    const sharedStringsFile = zip.file('xl/sharedStrings.xml')
+    let sharedStrings: string[] = []
+    if (sharedStringsFile) {
+      const xml = new DOMParser().parseFromString(await sharedStringsFile.async('text'), 'application/xml')
+      sharedStrings = [...xml.getElementsByTagName('si')].map((item) =>
+        [...item.getElementsByTagName('t')].map((text) => text.textContent ?? '').join(''),
+      )
+    }
+    const worksheets = Object.keys(zip.files)
+      .filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name))
+      .sort()
+    const rows: string[] = []
+    for (const worksheetName of worksheets) {
+      const worksheet = zip.file(worksheetName)
+      if (!worksheet) continue
+      const xml = new DOMParser().parseFromString(await worksheet.async('text'), 'application/xml')
+      for (const row of xml.getElementsByTagName('row')) {
+        const values: string[] = []
+        for (const cell of row.getElementsByTagName('c')) {
+          const type = cell.getAttribute('t')
+          const value = cell.getElementsByTagName('v')[0]?.textContent ?? ''
+          values.push(type === 's' ? (sharedStrings[Number(value)] ?? '') : value)
+        }
+        rows.push(values.join(','))
+      }
+    }
+    return rows.join('\n')
   }
   if (lower.endsWith('.zip')) {
     const JSZip = (await import('jszip')).default
