@@ -22,7 +22,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.3 | DONE | Added in-memory session state for the Vault Key, secrets, and decrypted records; `lock()` clears every field. Unit test passed. | |
 | P1.4 | DONE | Added first-run Vault Key creation, passphrase locked box, wrong-passphrase feedback, and lock/unlock UI. `npm run check` passed; 4 production-preview e2e tests passed at desktop and mobile sizes. | |
 | P1.5 | DONE | Added a 5-minute idle/background auto-lock timer wired to the unlocked app. Unit tests passed for idle lock and activity reset. | |
-| P1.6 | IN PROGRESS | 3-line plan: add minimum passphrase validation; bundle at least 2000 words; generate and test a random 5-word suggestion. | |
+| P1.6 | DONE | Added minimum 4-word or 16-character validation, a bundled 2048-word list, a random 5-word suggestion control, and unit tests. | |
+| P1.7 | IN PROGRESS | 3-line plan: refuse iframe embedding and missing Web Crypto; add unit/e2e guards before app rendering. | |
 | P1.7 | TODO | | |
 | P2.1 | TODO | | |
 | P2.2 | TODO | | |

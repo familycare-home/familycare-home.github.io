@@ -11,6 +11,7 @@ import {
 import { getDevice, persistStorage, setDevice } from '../../store/db'
 import { unlockSession } from '../../store/session'
 import { Button } from '../../ui/Button'
+import { suggestPassphrase, validatePassphrase } from '../../core/passphrase'
 
 interface LockScreenProps {
   onUnlocked: () => void
@@ -43,6 +44,11 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
 
   async function createVault(event: FormEvent) {
     event.preventDefault()
+    const ruleError = validatePassphrase(passphrase)
+    if (ruleError) {
+      setError(ruleError)
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -116,6 +122,15 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
         >
           {showPassphrase ? 'Hide' : 'Show'} passphrase
         </button>
+        {!box && (
+          <button
+            type="button"
+            onClick={() => setPassphrase(suggestPassphrase())}
+            className="min-h-touch block text-sm font-medium text-primary"
+          >
+            Suggest a 5-word passphrase
+          </button>
+        )}
         {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? 'Please wait...' : box ? 'Unlock' : 'Create vault'}
