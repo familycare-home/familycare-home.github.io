@@ -1,7 +1,7 @@
 # Progress
 Current task: P0.3
 Last updated: 2026-12-11
-Next exact step: Add the GitHub Pages deploy workflow using current actions and Node 26, then verify the local build.
+Next exact step: Authorize the GitHub CLI token's workflow scope, then push and verify the Pages workflow and live URL.
 
 ## Current plan
 1. Add the GitHub Pages deploy workflow using current action majors and Node 26.
@@ -13,7 +13,7 @@ Next exact step: Add the GitHub Pages deploy workflow using current actions and 
 |----|----|----|----|
 | P0.1 | DONE | `npm ci` and `npm run check` passed: strict typecheck, ESLint, 1 Vitest test, and production build. | abf1033 |
 | P0.2 | DONE | Added AGENTS.md and CLAUDE.md, ignored `*.env` and `private/`, listed all 81 task IDs, and renamed the docs to FamilyCare. `npm run check` passed. | c8eec8d |
-| P0.3 | TODO | | |
+| P0.3 | BLOCKED | Workflow uses current action majors and Node 26; `npm run check` passed. GitHub rejected the push because the OAuth token lacks the `workflow` scope, so a new workflow run and updated live site cannot yet be verified. | 27a2753 |
 | P0.4 | TODO | | |
 | P0.5 | TODO | | |
 | P0.6 | TODO | | |
@@ -94,7 +94,7 @@ Next exact step: Add the GitHub Pages deploy workflow using current actions and 
 | P12.5 | TODO | | |
 
 ## Blockers / questions for the owner
-- none
+- P0.3: The GitHub CLI OAuth token needs the `workflow` scope to push `.github/workflows/deploy.yml`.
 
 ## Known problems
 - none
