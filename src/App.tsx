@@ -27,6 +27,7 @@ import { RecoveryScreen } from './features/recovery/RecoveryScreen'
 import { BatchScreen } from './features/review/BatchScreen'
 import { NewPersonQueue } from './features/review/NewPersonQueue'
 import { MembersScreen } from './features/family/MembersScreen'
+import { inspectConflicts, resolveVaultConflict, type SyncConflict } from './store/vaultSync'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -58,6 +59,7 @@ function EditorOnly({ canEdit, children }: { canEdit: boolean; children: ReactNo
 export function App() {
   const [unlocked, setUnlocked] = useState(isUnlocked())
   const [syncStatus, setSyncStatus] = useState('')
+  const [conflicts, setConflicts] = useState<SyncConflict[]>([])
   const canEdit = getSecrets()?.role === 'editor'
 
   const syncNow = async () => {
@@ -68,10 +70,18 @@ export function App() {
     setSyncStatus('Syncing encrypted records…')
     try {
       const result = await syncVault()
+      setConflicts([])
       setSyncStatus(`Synced. ${result.uploaded} change(s) sent, ${result.downloaded} record(s) received.`)
+      if (window.location.hash.includes('/conflict')) window.location.hash = '#/home'
     } catch (error) {
       if (error instanceof ConflictError) {
-        setSyncStatus('Sync conflict. Local changes are preserved; resolve the conflict before syncing again.')
+        try {
+          setConflicts(await inspectConflicts(error.paths))
+          setSyncStatus('Review both versions and confirm which one to keep.')
+          window.location.hash = '#/conflict'
+        } catch {
+          setSyncStatus('A sync conflict was detected. Local changes are preserved, but the versions could not be loaded.')
+        }
       } else if (error instanceof GitHubError) {
         setSyncStatus(friendlyGitHubError(error.status))
       } else {
@@ -80,10 +90,24 @@ export function App() {
     }
   }
 
+  const chooseConflict = async (conflict: SyncConflict, choice: 'mine' | 'theirs') => {
+    try {
+      await resolveVaultConflict(conflict, choice)
+      await syncNow()
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        await syncNow()
+      } else {
+        setSyncStatus('Could not apply that choice. The local and remote versions were left unchanged.')
+      }
+    }
+  }
+
   useEffect(() => {
     if (!unlocked) return
     const timer = createAutoLockTimer(() => {
       lock()
+      setConflicts([])
       setUnlocked(false)
     })
     const sync = createSyncScheduler(syncNow)
@@ -107,7 +131,7 @@ export function App() {
         </Routes>
       ) : (
       <Routes>
-        <Route element={<AppLayout canEdit={canEdit} syncStatus={syncStatus} onSync={() => void syncNow()} onLocked={() => { lock(); setUnlocked(false) }} />}>
+        <Route element={<AppLayout canEdit={canEdit} syncStatus={syncStatus} onSync={() => void syncNow()} onLocked={() => { lock(); setConflicts([]); setUnlocked(false) }} />}>
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomeScreen />} />
           <Route path="/person/:id" element={<PersonPage />} />
@@ -144,13 +168,7 @@ export function App() {
           <Route path="/ai" element={<EditorOnly canEdit={canEdit}><AISettings /></EditorOnly>} />
           <Route
             path="/conflict"
-            element={
-              <ConflictScreen
-                mine={{}}
-                theirs={{}}
-                onChoose={() => undefined}
-              />
-            }
+            element={<ConflictScreen conflicts={conflicts} onChoose={chooseConflict} />}
           />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>

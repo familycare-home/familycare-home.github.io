@@ -2,12 +2,13 @@ import 'fake-indexeddb/auto'
 import { describe, expect, test, vi } from 'vitest'
 import { ConflictError, GitHubStore, friendlyGitHubError } from '../src/store/sync'
 import { fromUtf8, fromB64, toB64, utf8 } from '../src/core/bytes'
-import { importVaultKey, newVaultKeyBytes } from '../src/core/crypto'
+import { importVaultKey, newVaultKeyBytes, seal } from '../src/core/crypto'
 import type { PersonRecord } from '../src/core/types'
 import { clearOutbox, deleteBlob, getBlob, listOutbox, setMeta } from '../src/store/db'
 import { unlockSession } from '../src/store/session'
 import { put } from '../src/store/repo'
-import { syncVault } from '../src/store/vaultSync'
+import { get } from '../src/store/repo'
+import { inspectConflicts, resolveVaultConflict, syncVault } from '../src/store/vaultSync'
 
 function fakeGitHub() {
   let n = 0
@@ -62,6 +63,49 @@ function fakeGitHub() {
 }
 
 const ref = { owner: 'o', repo: 'r', branch: 'main', token: 'x' }
+
+async function prepareConflict() {
+  vi.stubGlobal('navigator', { onLine: true })
+  const id = `conflict-${crypto.randomUUID()}`
+  const path = `data/r/${id}.enc`
+  await clearOutbox()
+  await deleteBlob(path)
+  await setMeta('syncSnapshot', undefined)
+  const key = await importVaultKey(newVaultKeyBytes())
+  unlockSession(key, {
+    vaultKey: 'test-key',
+    token: 'test-token',
+    owner: 'familycare-home',
+    repo: 'vault-data',
+    role: 'editor',
+    memberName: 'Test',
+  })
+  const local: PersonRecord = {
+    id,
+    kind: 'person',
+    updatedAt: new Date().toISOString(),
+    updatedBy: 'test',
+    fullName: 'Local Synthetic Person',
+    aliases: [],
+    relation: 'Parent',
+    allergies: [],
+    conditions: [],
+    emergencyContacts: [],
+  }
+  const remoteRecord = { ...local, fullName: 'Remote Synthetic Person' }
+  const fake = fakeGitHub()
+  const remote = new GitHubStore({ owner: 'familycare-home', repo: 'vault-data', branch: 'main', token: 'test-token' }, fake.fetcher)
+  await syncVault(fake.fetcher)
+  await put(local)
+  await remote.commit(await remote.snapshot(), [{
+    path,
+    data: await seal(key, path, utf8(JSON.stringify(remoteRecord))),
+  }])
+  await expect(syncVault(fake.fetcher)).rejects.toBeInstanceOf(ConflictError)
+  const [conflict] = await inspectConflicts([path], fake.fetcher)
+  if (!conflict) throw new Error('Expected conflict versions.')
+  return { id, path, local, remoteRecord, fake, conflict }
+}
 
 describe('GitHub sync', () => {
   test('maps friendly sync errors', () => {
@@ -132,8 +176,6 @@ describe('GitHub sync', () => {
       conditions: [],
       emergencyContacts: [],
     }
-    await put(record)
-    await put({ ...record, fullName: 'Latest Synthetic Name' })
     const fake = fakeGitHub()
     const remote = new GitHubStore({
       owner: 'familycare-home',
@@ -142,14 +184,42 @@ describe('GitHub sync', () => {
       token: 'test-token',
     }, fake.fetcher)
 
+    await syncVault(fake.fetcher)
+    const remotePath = 'data/r/remote-record.enc'
+    await deleteBlob(remotePath)
+    const remoteRecord = await seal(key, remotePath, utf8('remote encrypted content'))
+    await remote.commit(await remote.snapshot(), [{ path: remotePath, data: remoteRecord }])
+    await put(record)
+    await put({ ...record, fullName: 'Latest Synthetic Name' })
+
     const result = await syncVault(fake.fetcher)
     const snapshot = await remote.snapshot()
     const encryptedRemote = await remote.readBlob(snapshot.files.get(path)!)
 
     expect(result.uploaded).toBe(2)
+    expect(result.downloaded).toBe(2)
     expect(snapshot.files.has(path)).toBe(true)
+    expect(await getBlob(remotePath)).toEqual(remoteRecord)
     expect(fromUtf8(encryptedRemote)).not.toContain('Latest Synthetic Name')
     expect(encryptedRemote).toEqual(await getBlob(path))
+    expect(await listOutbox()).toEqual([])
+  })
+
+  test('conflicts show decrypted versions and keep the explicitly selected local version', async () => {
+    const { id, local, fake, conflict } = await prepareConflict()
+    expect((conflict.mine as PersonRecord).fullName).toBe(local.fullName)
+    expect((conflict.theirs as PersonRecord).fullName).toBe('Remote Synthetic Person')
+
+    await resolveVaultConflict(conflict, 'mine', fake.fetcher)
+    await syncVault(fake.fetcher)
+    expect((await get<PersonRecord>(id))?.fullName).toBe(local.fullName)
+  })
+
+  test('choosing the remote conflict version discards the queued local write', async () => {
+    const { id, fake, conflict, remoteRecord } = await prepareConflict()
+    await resolveVaultConflict(conflict, 'theirs', fake.fetcher)
+    await syncVault(fake.fetcher)
+    expect((await get<PersonRecord>(id))?.fullName).toBe(remoteRecord.fullName)
     expect(await listOutbox()).toEqual([])
   })
 })

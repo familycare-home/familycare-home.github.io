@@ -1,14 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import JSZip from 'jszip'
 
-test.beforeEach(async ({ page }) => {
+type GitHubRoute = (route: Route) => Promise<void>
+const githubRoutes = new WeakMap<Page, GitHubRoute>()
+
+function createGitHubMock(): GitHubRoute {
   let sequence = 0
   let head = 'empty-commit'
   const blobs = new Map<string, string>()
   const trees = new Map<string, Map<string, string>>([['empty-tree', new Map()]])
   const commits = new Map<string, { tree: string; parent?: string }>([['empty-commit', { tree: 'empty-tree' }]])
-  await page.route('https://api.github.com/**', async (route) => {
+  return async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname.replace('/repos/familycare-home/vault-data', '')
     const method = route.request().method()
@@ -57,10 +60,10 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({ status: 201, json: { sha } })
     } else if (path === '/git/refs/heads/main' && method === 'PATCH') {
       const next = commits.get(body.sha ?? '')
-      if (!next || next.parent !== head) {
+      if (!body.sha || !next || next.parent !== head) {
         await route.fulfill({ status: 422, json: { message: 'not a fast forward' } })
       } else {
-        head = body.sha!
+        head = body.sha
         await route.fulfill({ status: 200, json: {} })
       }
     } else {
@@ -69,7 +72,13 @@ test.beforeEach(async ({ page }) => {
         json: { full_name: 'familycare-home/vault-data', private: true, permissions: { pull: true, push: true } },
       })
     }
-  })
+  }
+}
+
+test.beforeEach(async ({ page }) => {
+  const handler = createGitHubMock()
+  githubRoutes.set(page, handler)
+  await page.route('https://api.github.com/**', handler)
 })
 
 test('responsive shell loads without console errors', async ({ page }) => {
@@ -616,4 +625,62 @@ test('invite verifies a member token, pulls the fixed vault, and keeps viewer ac
   await expect(viewerPage.getByRole('heading', { name: 'Read-only access' })).toBeVisible()
   await expect(viewerPage.getByRole('button', { name: 'Save person' })).toHaveCount(0)
   await viewerContext.close()
+})
+
+test('two devices show both conflicting versions and require an explicit choice', async ({ page, browser }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.getByLabel('Fine-grained token').fill('owner-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await page.goto('/#/person/new')
+  await page.getByLabel('Full name').fill('Ramesh Kumar Sharma')
+  await page.getByLabel('Relation').fill('Father')
+  await page.getByRole('button', { name: 'Save person' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Synced. 1 change(s) sent' })).toBeVisible()
+
+  await page.goto('/#/more')
+  await page.getByRole('link', { name: 'Invite member' }).click()
+  await page.getByLabel('Member name').fill('Arjun Sharma')
+  await page.getByLabel('Member fine-grained token').fill('member-token')
+  await page.getByLabel('Member role').selectOption('editor')
+  await page.getByRole('button', { name: 'Verify token and generate invite' }).click()
+  const code = await page.locator('strong').innerText()
+  const inviteLink = await page.getByLabel('Share this invite link').inputValue()
+
+  const memberContext = await browser.newContext()
+  const memberPage = await memberContext.newPage()
+  const apiHandler = githubRoutes.get(page)
+  if (!apiHandler) throw new Error('Shared fake GitHub service was not initialized.')
+  await memberPage.route('https://api.github.com/**', apiHandler)
+  await memberPage.goto(inviteLink)
+  await memberPage.getByLabel('Six-word code').fill(code)
+  await memberPage.getByLabel('New passphrase').fill('member mango river lantern')
+  await memberPage.getByRole('button', { name: 'Join vault' }).click()
+  await expect(memberPage.getByRole('button', { name: 'Lock' })).toBeVisible()
+
+  await page.goto('/#/home')
+  await page.getByRole('heading', { name: 'Ramesh Kumar Sharma' }).click()
+  await page.getByRole('link', { name: 'Edit profile' }).click()
+  await page.getByLabel('Relation').fill('Guardian A')
+  await page.getByRole('button', { name: 'Save person' }).click()
+
+  await memberPage.goto('/#/home')
+  await memberPage.getByRole('heading', { name: 'Ramesh Kumar Sharma' }).click()
+  await memberPage.getByRole('link', { name: 'Edit profile' }).click()
+  await memberPage.getByLabel('Relation').fill('Guardian B')
+  await memberPage.getByRole('button', { name: 'Save person' }).click()
+  await memberPage.getByRole('button', { name: 'Sync now' }).click()
+  await expect(memberPage.getByRole('status').filter({ hasText: 'Synced. 1 change(s) sent' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Sync now' }).click()
+  await expect(page.getByRole('heading', { name: 'Sync conflict' })).toBeVisible()
+  await expect(page.getByText(/Guardian A/)).toBeVisible()
+  await expect(page.getByText(/Guardian B/)).toBeVisible()
+  await page.getByRole('button', { name: 'Keep mine' }).click()
+  await page.getByRole('button', { name: 'Confirm mine' }).click()
+  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await page.getByRole('heading', { name: 'Ramesh Kumar Sharma' }).click()
+  await expect(page.getByText('Guardian A', { exact: true })).toBeVisible()
+  await memberContext.close()
 })
