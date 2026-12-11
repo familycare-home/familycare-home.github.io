@@ -1,19 +1,19 @@
 # Progress
-Current task: P0.3
+Current task: P0.4
 Last updated: 2026-12-11
-Next exact step: Authorize the GitHub CLI token's workflow scope, then push and verify the Pages workflow and live URL.
+Next exact step: Add Tailwind, design tokens, dark mode, `ui/` basics, `HashRouter`, and responsive app layout.
 
 ## Current plan
-1. Add the GitHub Pages deploy workflow using current action majors and Node 26.
-2. Verify workflow syntax and run `npm run check`.
-3. Check whether GitHub Pages deployment can be verified from this repository.
+1. Complete P0.3 deployment and live-site verification.
+2. Add Tailwind, design tokens, dark mode, and reusable `ui/` primitives.
+3. Add `HashRouter` and the responsive bottom-bar/sidebar layout.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
 |----|----|----|----|
 | P0.1 | DONE | `npm ci` and `npm run check` passed: strict typecheck, ESLint, 1 Vitest test, and production build. | abf1033 |
 | P0.2 | DONE | Added AGENTS.md and CLAUDE.md, ignored `*.env` and `private/`, listed all 81 task IDs, and renamed the docs to FamilyCare. `npm run check` passed. | c8eec8d |
-| P0.3 | BLOCKED | Workflow uses current action majors and Node 26; `npm run check` passed. GitHub rejected the push because the OAuth token lacks the `workflow` scope, so a new workflow run and updated live site cannot yet be verified. | 27a2753 |
+| P0.3 | DONE | Workflow run 48765691422 passed build and deploy; `npm run check` passed; https://familycare-home.github.io/ returned HTTP 200 and Pages reported `built`. | 27a2753 |
 | P0.4 | TODO | | |
 | P0.5 | TODO | | |
 | P0.6 | TODO | | |
@@ -94,7 +94,7 @@ Next exact step: Authorize the GitHub CLI token's workflow scope, then push and 
 | P12.5 | TODO | | |
 
 ## Blockers / questions for the owner
-- P0.3: The GitHub CLI OAuth token needs the `workflow` scope to push `.github/workflows/deploy.yml`.
+- none
 
 ## Known problems
 - none
