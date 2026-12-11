@@ -28,6 +28,7 @@ import { BatchScreen } from './features/review/BatchScreen'
 import { NewPersonQueue } from './features/review/NewPersonQueue'
 import { MembersScreen } from './features/family/MembersScreen'
 import { inspectConflicts, resolveVaultConflict, type SyncConflict } from './store/vaultSync'
+import { PwaUpdatePrompt } from './app/PwaUpdatePrompt'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -121,6 +122,7 @@ export function App() {
 
   return (
     <HashRouter>
+      <PwaUpdatePrompt />
       {!unlocked ? (
         <Routes>
           <Route path="/owner/setup" element={<SetupScreen onUnlocked={() => setUnlocked(true)} />} />

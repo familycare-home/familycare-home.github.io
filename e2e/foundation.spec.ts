@@ -114,6 +114,30 @@ test('responsive shell loads without console errors', async ({ page }) => {
   expect(consoleErrors).toEqual([])
 })
 
+test('PWA caches the app shell for offline use and never caches GitHub API responses', async ({ page, context }) => {
+  await page.goto('/#/home')
+  await expect(page.getByRole('button', { name: 'Owner setup' })).toBeVisible()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+
+  const cachedUrls = await page.evaluate(async () => {
+    const cacheNames = await caches.keys()
+    const requests = await Promise.all(cacheNames.map(async (name) => (await caches.open(name)).keys()))
+    return requests.flat().map((request) => request.url)
+  })
+  expect(cachedUrls.some((url) => url.includes('api.github.com'))).toBe(false)
+
+  await context.setOffline(true)
+  try {
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Owner setup' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Join with invite' })).toBeVisible()
+  } finally {
+    await context.setOffline(false)
+  }
+})
+
 test('first run creates and unlocks a passphrase box', async ({ page }) => {
   await page.goto('/#/home')
   await page.getByRole('button', { name: 'Owner setup' }).click()

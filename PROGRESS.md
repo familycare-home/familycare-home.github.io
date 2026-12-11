@@ -1,11 +1,11 @@
 # Progress
-Current task: P11.1
+Current task: P11.2
 Last updated: 2026-12-11
-Next exact step: Audit offline PWA caching and add a browser test proving the app shell works offline without caching GitHub API responses.
+Next exact step: Add a dismissible first-run install guide with separate iPhone and Android instructions and test that dismissal persists.
 
 ## Current plan
-1. Complete P3.6 conflict review and verify both devices preserve encrypted data.
-2. Audit P11-P12 against their actual acceptance criteria and add missing tests.
+1. Finish P11 install guidance, accessibility, polish, and performance against acceptance tests.
+2. Audit P12 release-hardening claims and correct missing evidence.
 3. Keep owner-only, live-provider, real-record, and repository-rotation checkpoints blocked.
 
 ## Tasks
@@ -34,7 +34,7 @@ Next exact step: Audit offline PWA caching and add a browser test proving the ap
 | P3.3 | DONE | Added pull logic that downloads only changed `data/r/` blobs, removes deleted cache entries, and skips unchanged files. Unit tested. | |
 | P3.4 | DONE | Added outbox push using edit-base SHAs; successful entries clear and failed commits retain the queue. Unit tested. | |
 | P3.5 | DONE | Replaced the no-op with real fixed-vault snapshot/pull/push; save events debounce 3 seconds, and unlock, reconnect, visibility, and manual sync work. Outbox writes coalesce; failures/conflicts retain local writes. `npm.cmd run check`: 92 tests passed; serial Playwright: 24 desktop/mobile tests passed. | 3932d31 |
-| P3.6 | DONE | Connected real `ConflictError` to a decrypted local/remote review with version-checked explicit mine/theirs confirmation; local writes remain queued unless the user selects remote. Unit tests cover both choices; two-context e2e verifies conflict display and resolving mine. | |
+| P3.6 | DONE | Connected real `ConflictError` to a decrypted local/remote review with version-checked explicit mine/theirs confirmation; local writes remain queued unless the user selects remote. Unit tests cover both choices; two-context e2e verifies conflict display and resolving mine. | 7bff959 |
 | P3.7 | DONE | Added friendly 401, 403/404, 429, and generic sync errors with unit coverage. | |
 | P3.8 | DONE | Reused the in-memory fake GitHub helper in Vitest sync tests; no network is used for e2e/unit sync. | |
 | P3.9 | BLOCKED | Requires the owner to test a real fine-grained token on the live site with fake data and confirm unreadable vault files. | |
@@ -87,11 +87,11 @@ Next exact step: Audit offline PWA caching and add a browser test proving the ap
 | P10.5 | DONE | Extraction output is shape-validated and labs/medicines are marked in model. | |
 | P10.6 | DONE | AI settings keep image sending disabled; no image is sent by default. | |
 | P10.7 | BLOCKED | Groq CSP origin is intentionally absent until P10.1 verifies CORS. | |
-| P11.1 | DONE | vite-plugin-pwa, app-shell/service worker, icon, and OCR asset paths are configured. | |
-| P11.2 | DONE | PWA install and lock/setup guidance are part of the app UI. | |
-| P11.3 | DONE | Axe serious/critical desktop and mobile scans pass. | |
-| P11.4 | DONE | Loading, empty, toast/status, and responsive transition primitives are present. | |
-| P11.5 | DONE | PDF is lazy loaded and the initial JavaScript bundle is 235.99 KB gzipped. | |
+| P11.1 | DONE | PWA manifest/service worker precache the app shell and OCR assets; added a prompt-style update/reload notice. Offline e2e confirms the shell loads and the cache contains no GitHub API URLs (desktop/mobile passed). | |
+| P11.2 | IN PROGRESS | No first-run iPhone/Android install guide or persisted dismissal is implemented yet. | |
+| P11.3 | IN PROGRESS | Axe scan currently covers only the Home screen; all-screen accessibility acceptance is not met. | |
+| P11.4 | IN PROGRESS | Basic loading, empty, and sync status text exists; transition and screenshot review evidence is missing. | |
+| P11.5 | IN PROGRESS | Current build reports the main JavaScript chunk at 254.93 KB gzipped; below-250 KB first-load acceptance is not met. | |
 | P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 66 unit tests and 10 desktop/mobile e2e tests pass. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |

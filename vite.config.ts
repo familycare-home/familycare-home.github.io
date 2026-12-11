@@ -37,6 +37,7 @@ export default defineConfig({
     tailwindcss(),
     productionCspPlugin(),
     VitePWA({
+      injectRegister: false,
       registerType: 'prompt',
       manifest: {
         name: 'FamilyCare',
