@@ -284,6 +284,77 @@ test('visitor cannot reach app with no token and wrong token is rejected', async
   await expect(page.getByRole('alert')).toContainText('Token expired or invalid')
 })
 
+test('fixture health data stays encrypted in storage and out of requests, URLs, and console', async ({ page }) => {
+  const fixtureName = 'Asha Sharma'
+  const fixtureAllergy = 'Synthetic allergy'
+  const token = 'privacy-test-token'
+  const passphrase = 'mango river lantern copper seven'
+  const requestUrls: string[] = []
+  const requestBodies: string[] = []
+  const consoleErrors: string[] = []
+  page.on('request', (request) => {
+    requestUrls.push(request.url())
+    if (request.postData()) requestBodies.push(request.postData()!)
+  })
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text())
+  })
+
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.getByLabel('Fine-grained token').fill(token)
+  await page.getByLabel('Confirm passphrase').fill(passphrase)
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await page.goto('/#/person/new')
+  await page.getByLabel('Full name').fill(fixtureName)
+  await page.getByLabel('Relation').fill('Parent')
+  await page.getByLabel('Allergies').fill(fixtureAllergy)
+  await page.getByRole('button', { name: 'Save person' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Synced. 1 change(s) sent' })).toBeVisible()
+
+  const persistedValues = await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('familycare')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const collect = (value: unknown): string[] => {
+      if (typeof value === 'string') return [value]
+      if (value instanceof Uint8Array) return [new TextDecoder().decode(value)]
+      if (value instanceof ArrayBuffer) return [new TextDecoder().decode(value)]
+      if (Array.isArray(value)) return value.flatMap(collect)
+      if (value && typeof value === 'object') return Object.values(value).flatMap(collect)
+      return []
+    }
+    const storeNames = [...database.objectStoreNames]
+    const transaction = database.transaction(storeNames, 'readonly')
+    const values = await Promise.all(storeNames.map((name) => new Promise<unknown[]>((resolve, reject) => {
+      const request = transaction.objectStore(name).getAll()
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })))
+    database.close()
+    return [
+      ...Object.values(localStorage),
+      ...Object.values(sessionStorage),
+      ...values.flatMap((entries) => entries.flatMap(collect)),
+    ]
+  })
+  const sensitiveValues = [fixtureName, fixtureAllergy, token, passphrase]
+  for (const value of sensitiveValues) {
+    expect(requestUrls.some((url) => url.includes(value))).toBe(false)
+    expect(consoleErrors.some((line) => line.includes(value))).toBe(false)
+    expect(persistedValues.some((entry) => entry.includes(value))).toBe(false)
+  }
+  expect(requestBodies.some((body) => body.includes(fixtureName) || body.includes(fixtureAllergy))).toBe(false)
+  expect(requestUrls.every((url) => {
+    const origin = new URL(url).origin
+    return origin === new URL(page.url()).origin || origin === 'https://api.github.com'
+  })).toBe(true)
+  expect(await page.context().cookies()).toEqual([])
+  expect(consoleErrors).toEqual([])
+})
+
 test('pulling down from the top syncs the vault on touch screens', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Pull-to-sync is a touch-screen interaction.')
   await page.goto('/#/home')

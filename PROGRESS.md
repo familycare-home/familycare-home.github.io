@@ -1,7 +1,7 @@
 # Progress
-Current task: P11.5
+Current task: P12.1
 Last updated: 2026-12-11
-Next exact step: Audit P12 release-hardening claims against their acceptance criteria and current tests, then correct any unsupported DONE rows.
+Next exact step: Add Dependabot and remove unused direct packages for P12.2, then rerun the dependency audit and locked install.
 
 ## Current plan
 1. Audit P12 release-hardening claims and correct any missing evidence or implementation.
@@ -91,7 +91,7 @@ Next exact step: Audit P12 release-hardening claims against their acceptance cri
 | P11.3 | DONE | Added serious/critical axe scans across first-run, setup/recovery/join, upload/batch/review, insurance, health, backup, member, viewer, and conflict screens; verified keyboard focus order and persistent large-text preference. `npm.cmd run check`: 92 tests passed; serial Playwright: 28/28 passed on desktop/mobile. | 260ff53 |
 | P11.4 | DONE | Added Home/batch loading skeletons, an accessible batch feedback toast, reduced-motion-aware route transitions, and top-of-page touch pull-to-sync. Reviewed 1440×900 and 360×740 screenshots; full serial Playwright suite: 29 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | 90fc53e |
 | P11.5 | DONE | Lazy-loaded feature routes, charts, PDF, and OCR engine; added an initial-static-JavaScript gzip budget guard to the production asset check. `npm.cmd run check` measured 94.15 KB gzipped (budget <250 KB), 92 unit tests passed; serial Playwright: 29 passed, 1 desktop-only gesture skip. | 8dccc83 |
-| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 66 unit tests and 10 desktop/mobile e2e tests pass. | |
+| P12.1 | DONE | Added a desktop/mobile privacy e2e covering synthetic health data in request bodies, IndexedDB, local/session storage, URLs, cookies, console, and outbound host allowlisting. `npm.cmd run check`: 92 tests passed; serial Playwright: 31 passed, 1 desktop-only gesture skip. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
