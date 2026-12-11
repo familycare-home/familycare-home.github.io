@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './app/AppLayout'
 import { LockScreen } from './features/lock/LockScreen'
 import { isUnlocked, lock } from './store/session'
+import { createAutoLockTimer } from './store/autolock'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -13,6 +14,15 @@ const EmptyScreen = ({ title }: { title: string }) => (
 
 export function App() {
   const [unlocked, setUnlocked] = useState(isUnlocked())
+
+  useEffect(() => {
+    if (!unlocked) return
+    const timer = createAutoLockTimer(() => {
+      lock()
+      setUnlocked(false)
+    })
+    return timer.dispose
+  }, [unlocked])
 
   if (!unlocked) {
     return <LockScreen onUnlocked={() => setUnlocked(true)} />
