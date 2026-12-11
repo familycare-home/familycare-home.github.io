@@ -14,7 +14,7 @@ Next exact step: Add Tailwind, design tokens, dark mode, `ui/` basics, `HashRout
 | P0.1 | DONE | `npm ci` and `npm run check` passed: strict typecheck, ESLint, 1 Vitest test, and production build. | abf1033 |
 | P0.2 | DONE | Added AGENTS.md and CLAUDE.md, ignored `*.env` and `private/`, listed all 81 task IDs, and renamed the docs to FamilyCare. `npm run check` passed. | c8eec8d |
 | P0.3 | DONE | Workflow run 48765691422 passed build and deploy; `npm run check` passed; https://familycare-home.github.io/ returned HTTP 200 and Pages reported `built`. | 27a2753 |
-| P0.4 | TODO | | |
+| P0.4 | IN PROGRESS | 3-line plan: add Tailwind and design tokens; create a responsive HashRouter shell with bottom bar and sidebar; verify build and add focused unit coverage. | |
 | P0.5 | TODO | | |
 | P0.6 | TODO | | |
 | P1.1 | TODO | | |
