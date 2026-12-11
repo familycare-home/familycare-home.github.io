@@ -5,6 +5,8 @@ import { LockScreen } from './features/lock/LockScreen'
 import { isUnlocked, lock } from './store/session'
 import { createAutoLockTimer } from './store/autolock'
 import { PersonForm } from './features/person/PersonForm'
+import { HomeScreen } from './features/home/HomeScreen'
+import { PersonPage } from './features/person/PersonPage'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -34,7 +36,8 @@ export function App() {
       <Routes>
         <Route element={<AppLayout onLocked={() => { lock(); setUnlocked(false) }} />}>
           <Route index element={<Navigate to="/home" replace />} />
-          <Route path="/home" element={<EmptyScreen title="FamilyCare" />} />
+          <Route path="/home" element={<HomeScreen />} />
+          <Route path="/person/:id" element={<PersonPage />} />
           <Route
             path="/person/new"
             element={

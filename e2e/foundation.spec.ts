@@ -45,4 +45,5 @@ test('creates and validates a family person', async ({ page }) => {
   await page.getByLabel('Relation').fill('Father')
   await page.getByRole('button', { name: 'Save person' }).click()
   await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ramesh Kumar Sharma' })).toBeVisible()
 })

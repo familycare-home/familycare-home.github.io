@@ -29,7 +29,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P2.2 | DONE | Added encrypted record put/get/list/remove with cache and outbox queue. Unit tests cover round trip, plaintext absence, and deletion. | |
 | P2.3 | DONE | Built an in-memory VaultRecord index with search and person filtering. 500-record test passed under 2 seconds. | |
 | P2.4 | DONE | Added create/edit person form with required name/relation validation and name-confirmed delete. Desktop/mobile e2e coverage added. | |
-| P2.5 | IN PROGRESS | 3-line plan: add Home family cards loaded from encrypted record cache; add Person page header and route. | |
+| P2.5 | DONE | Added Home family cards loaded from encrypted cache and a Person page with header and timeline placeholder. E2e verifies the saved person appears. | |
+| P3.1 | IN PROGRESS | 3-line plan: copy and adapt the GitHub sync implementation and sync tests; preserve atomic commits and conflict behavior. | |
 | P2.1 | TODO | | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
