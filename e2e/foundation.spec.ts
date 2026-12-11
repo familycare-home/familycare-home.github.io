@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 
 test('responsive shell loads without console errors', async ({ page }) => {
   const consoleErrors: string[] = []
@@ -46,4 +47,14 @@ test('creates and validates a family person', async ({ page }) => {
   await page.getByRole('button', { name: 'Save person' }).click()
   await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ramesh Kumar Sharma' })).toBeVisible()
+})
+
+test('passes basic accessibility scan', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Create vault' }).click()
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations.filter((violation) =>
+    ['serious', 'critical'].includes(violation.impact ?? ''),
+  )).toEqual([])
 })

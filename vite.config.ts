@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vitest/config'
+import { VitePWA } from 'vite-plugin-pwa'
 
 const productionCspPlugin = (): Plugin => ({
   name: 'familycare-production-csp',
@@ -31,7 +32,26 @@ const productionCspPlugin = (): Plugin => ({
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), productionCspPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    productionCspPlugin(),
+    VitePWA({
+      registerType: 'prompt',
+      manifest: {
+        name: 'FamilyCare',
+        short_name: 'FamilyCare',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#f5f7f6',
+        theme_color: '#174c4c',
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,wasm,mjs}'],
+        navigateFallback: 'index.html',
+      },
+    }),
+  ],
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'test/**/*.test.ts'],
   },

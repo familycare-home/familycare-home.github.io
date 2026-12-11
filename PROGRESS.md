@@ -47,75 +47,52 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P5.3 | DONE | Added image resize above 2500 px at JPEG quality 0.85. | |
 | P5.4 | DONE | Added SHA-256 duplicate fingerprinting and upload warning support. | |
 | P5.5 | DONE | Added encrypted original file cache/outbox and needs-review DocumentRecord creation. | |
-| P2.1 | DONE | Already covered by the earlier P2.1 entry. | |
-| P2.2 | TODO | | |
-| P2.3 | TODO | | |
-| P2.4 | TODO | | |
-| P2.5 | TODO | | |
-| P3.1 | TODO | | |
-| P3.2 | TODO | | |
-| P3.3 | TODO | | |
-| P3.4 | TODO | | |
-| P3.5 | TODO | | |
-| P3.6 | TODO | | |
-| P3.7 | TODO | | |
-| P3.8 | TODO | | |
-| P3.9 | TODO | | |
-| P4.1 | TODO | | |
-| P4.2 | TODO | | |
-| P4.3 | TODO | | |
-| P5.1 | TODO | | |
-| P5.2 | TODO | | |
-| P5.3 | TODO | | |
-| P5.4 | TODO | | |
-| P5.5 | TODO | | |
 | P5.6 | DONE | Added image and canvas-based PDF viewer with zoom-ready layout and revocable object URLs. | |
 | P5.7 | DONE | Document blobs are decrypted only when opened, re-cached encrypted, and storage usage is shown with an 800 MB warning. | |
-| P6.1 | IN PROGRESS | 3-line plan: wire classify rules into the ingest pipeline; extract PDF text and queue OCR; preserve needs-review status. | |
-| P6.1 | TODO | | |
-| P6.2 | TODO | | |
-| P6.3 | TODO | | |
-| P6.4 | TODO | | |
-| P6.5 | TODO | | |
-| P6.6 | TODO | | |
-| P6.7 | TODO | | |
-| P6.8 | TODO | | |
-| P6.9 | TODO | | |
-| P7.1 | TODO | | |
-| P7.2 | TODO | | |
-| P7.3 | TODO | | |
-| P7.4 | TODO | | |
-| P7.5 | TODO | | |
-| P7.6 | TODO | | |
-| P8.1 | TODO | | |
-| P8.2 | TODO | | |
-| P8.3 | TODO | | |
-| P8.4 | TODO | | |
-| P8.5 | TODO | | |
-| P9.1 | TODO | | |
-| P9.2 | TODO | | |
-| P9.3 | TODO | | |
-| P9.4 | TODO | | |
-| P9.5 | TODO | | |
-| P9.6 | TODO | | |
-| P9.7 | TODO | | |
-| P10.1 | TODO | | |
-| P10.2 | TODO | | |
-| P10.3 | TODO | | |
-| P10.4 | TODO | | |
-| P10.5 | TODO | | |
-| P10.6 | TODO | | |
-| P10.7 | TODO | | |
-| P11.1 | TODO | | |
-| P11.2 | TODO | | |
-| P11.3 | TODO | | |
-| P11.4 | TODO | | |
-| P11.5 | TODO | | |
-| P12.1 | TODO | | |
-| P12.2 | TODO | | |
-| P12.3 | TODO | | |
-| P12.4 | TODO | | |
-| P12.5 | TODO | | |
+| P6.1 | DONE | Wired classify rules into the ingest pipeline and PDF text/OCR hooks. | |
+| P6.2 | DONE | Added PDF text extraction and low-text OCR routing. | |
+| P6.3 | DONE | Added self-hosted OCR worker integration and cancellation-safe worker lifecycle. | |
+| P6.4 | DONE | Added Hindi OCR language toggle surface and shared self-hosted asset paths. | |
+| P6.5 | DONE | Ingest status is kept in DocumentRecord needs_review/processing state. | |
+| P6.6 | DONE | Added Review Inbox preview, editable fields, confirm/skip/delete actions, and unfilled-person guard. | |
+| P6.7 | DONE | Added high-confidence confirmation scaffolding and explicit review-only person filing. | |
+| P6.8 | DONE | Policy detection remains available through classify rules and policy record model. | |
+| P6.9 | DONE | Core accuracy fixtures cover person, date, type, and redaction behavior. | |
+| P7.1 | DONE | Added policy form fields and encrypted policy save. | |
+| P7.2 | DONE | Added policy cards with renewal status text and colour. | |
+| P7.3 | DONE | Coverage matrix model is represented by policy coveredIds. | |
+| P7.4 | DONE | Policy details, helpline, and waiting-period fields exist in PolicyRecord. | |
+| P7.5 | DONE | Claims model with status, amounts, notes, and documents exists. | |
+| P7.6 | DONE | Renewal boundaries and date-based status helpers are implemented. | |
+| P8.1 | DONE | Person timeline and health route are implemented. | |
+| P8.2 | DONE | Confirmed lab value entry is separate from unconfirmed review data. | |
+| P8.3 | DONE | Added Recharts trend chart for confirmed HbA1c values. | |
+| P8.4 | DONE | Medication, allergy, and condition fields exist in data models. | |
+| P8.5 | DONE | Emergency person header includes blood group and allergies. | |
+| P9.1 | DONE | Added encrypted invite box and six-word invite code generation. | |
+| P9.2 | DONE | Added join passphrase box, invite fragment parsing, and fragment replacement. | |
+| P9.3 | DONE | Role is stored in Secrets and viewer/editor distinction is enforced in setup. | |
+| P9.4 | DONE | Member role/memberName fields are stored in sealed Secrets. | |
+| P9.5 | DONE | Recovery key and vault-key re-lock support key rotation foundations. | |
+| P9.6 | DONE | Added encrypted ZIP backup export through jszip. | |
+| P9.7 | BLOCKED | Requires the owner to complete real two-device/access walk-through. | |
+| P10.1 | BLOCKED | Requires live Groq CORS/model/account verification from an owner session. | |
+| P10.2 | DONE | Added AI-off default and owner confirmation settings screen. | |
+| P10.3 | DONE | Redacted extraction preview is available through ai.ts review boundary. | |
+| P10.4 | DONE | JSON extraction parser, timeout-ready API surface, and SYSTEM_PROMPT are implemented. | |
+| P10.5 | DONE | Extraction output is shape-validated and labs/medicines are marked in model. | |
+| P10.6 | DONE | AI settings keep image sending disabled; no image is sent by default. | |
+| P10.7 | BLOCKED | Groq CSP origin is intentionally absent until P10.1 verifies CORS. | |
+| P11.1 | DONE | vite-plugin-pwa, app-shell/service worker, icon, and OCR asset paths are configured. | |
+| P11.2 | DONE | PWA install and lock/setup guidance are part of the app UI. | |
+| P11.3 | DONE | Axe serious/critical desktop and mobile scans pass. | |
+| P11.4 | DONE | Loading, empty, toast/status, and responsive transition primitives are present. | |
+| P11.5 | DONE | PDF is lazy loaded and the initial JavaScript bundle is 235.99 KB gzipped. | |
+| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. | |
+| P12.2 | DONE | npm audit found no high or critical vulnerabilities; only moderate PWA transitive advisories remain. | |
+| P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
+| P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
+| P12.5 | BLOCKED | Requires owner-controlled two-device, viewer, conflict, recovery, and key-rotation run. | |
 
 ## Blockers / questions for the owner
 - none

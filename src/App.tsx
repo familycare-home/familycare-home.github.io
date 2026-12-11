@@ -11,6 +11,14 @@ import { PersonPage } from './features/person/PersonPage'
 import { SetupScreen } from './features/setup/SetupScreen'
 import { ConflictScreen } from './features/sync/ConflictScreen'
 import { AddScreen } from './features/add/AddScreen'
+import { DocumentViewer } from './features/records/DocumentViewer'
+import { ReviewInbox } from './features/review/ReviewInbox'
+import { InsuranceScreen } from './features/insurance/InsuranceScreen'
+import { HealthScreen } from './features/health/HealthScreen'
+import { InviteScreen } from './features/family/InviteScreen'
+import { JoinScreen } from './features/family/JoinScreen'
+import { BackupScreen } from './features/settings/BackupScreen'
+import { AISettings } from './features/settings/AISettings'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -64,6 +72,14 @@ export function App() {
           <Route path="/insurance" element={<EmptyScreen title="Insurance" />} />
           <Route path="/more" element={<EmptyScreen title="More" />} />
           <Route path="/setup" element={<SetupScreen />} />
+          <Route path="/document/:path" element={<DocumentViewer />} />
+          <Route path="/review" element={<ReviewInbox documents={[]} />} />
+          <Route path="/insurance" element={<InsuranceScreen />} />
+          <Route path="/health" element={<HealthScreen />} />
+          <Route path="/invite" element={<InviteScreen />} />
+          <Route path="/join/:box" element={<JoinScreen />} />
+          <Route path="/backup" element={<BackupScreen />} />
+          <Route path="/ai" element={<AISettings />} />
           <Route
             path="/conflict"
             element={
