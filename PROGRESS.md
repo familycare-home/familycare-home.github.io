@@ -18,11 +18,9 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P0.5 | DONE | Added desktop and mobile Chromium projects, 360x740 and 1440x900 smoke screenshots, and a dist external-asset guard. `npm run check` passed; `npm run e2e` passed 2 tests. | |
 | P0.6 | DONE | Added a build-only CSP/referrer injector from Reference section 7 and production dist assertions. `npm run check` passed; `npm run e2e` passed 2 production-preview tests. | |
 | P1.1 | DONE | Copied `bytes.ts`, `crypto.ts`, `classify.ts`, `ai.ts`, and adapted `core.test.ts` with 11 reference scenarios. `npm run check` passed with 12 tests. | |
-| P1.2 | IN PROGRESS | 3-line plan: add `idb` and `fake-indexeddb`; define device, blobs, outbox, and meta stores; test round trips and storage persistence. | |
-| P1.1 | TODO | | |
 | P1.2 | DONE | Added `idb` stores for device, encrypted blobs, outbox, and meta, with persistence support and unit tests. `npm run check` passed. | |
-| P1.3 | IN PROGRESS | 3-line plan: create an in-memory unlocked session for CryptoKey, secrets, and decrypted records; implement lock clearing; test that all readable state becomes unavailable after lock. | |
-| P1.4 | TODO | | |
+| P1.3 | DONE | Added in-memory session state for the Vault Key, secrets, and decrypted records; `lock()` clears every field. Unit test passed. | |
+| P1.4 | IN PROGRESS | 3-line plan: add passphrase setup and lock screens with growing failure delay; create and seal the Vault Key box; verify wrong passphrase and first-run behavior by e2e. | |
 | P1.5 | TODO | | |
 | P1.6 | TODO | | |
 | P1.7 | TODO | | |
