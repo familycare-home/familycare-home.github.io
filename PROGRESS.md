@@ -1,12 +1,12 @@
 # Progress
-Current task: P7.4
+Current task: P8.1
 Last updated: 2026-12-11
-Next exact step: Add a policy detail view for attached documents, helpline, and waiting periods, with a browser test.
+Next exact step: Audit P8-P18 tasks marked DONE against their acceptance criteria; keep real-owner gates blocked.
 
 ## Current plan
 1. Add a dedicated policy detail route and load its encrypted record.
 2. Verify linked documents, a telephone helpline, and waiting-period details.
-3. Continue through remaining acceptance criteria; keep owner-only checks blocked.
+3. Audit remaining completion claims against phase acceptance criteria; keep owner-only checks blocked.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
@@ -63,10 +63,10 @@ Next exact step: Add a policy detail view for attached documents, helpline, and 
 | P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | 35bee54 |
 | P7.1 | DONE | Added every PolicyRecord field, validation, holder and multi-member selection, waiting periods, and document attachment; e2e verifies encrypted save and reload after lock/unlock. `npm.cmd run check`: 74 tests passed; serial Playwright: 18 desktop/mobile tests passed. | 809eac0 |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
-| P7.3 | DONE | Added responsive people-by-policies coverage cards and displays each policy's sum insured without summing a floater amount per person. `npm.cmd run check`: 75 tests passed; serial Playwright: 18 desktop/mobile tests passed. | |
-| P7.4 | IN PROGRESS | 3-line plan: add a policy detail route; load linked encrypted policy/documents; test helpline and waiting-period details. | |
-| P7.5 | TODO | Claims create/status/amount/document UI is not implemented; only the model exists. | |
-| P7.6 | TODO | Home reminders and policy-number-free calendar export are not implemented; only date helpers exist. | |
+| P7.3 | DONE | Added responsive people-by-policies coverage cards and displays each policy's sum insured without summing a floater amount per person. `npm.cmd run check`: 75 tests passed; serial Playwright: 18 desktop/mobile tests passed. | 1941d19 |
+| P7.4 | DONE | Added encrypted policy details with linked document names, policy holder/covered members, waiting periods, and a sanitized `tel:` link. `npm.cmd run check`: 77 tests passed; serial Playwright: 18 desktop/mobile tests passed. | |
+| P7.5 | DONE | Added encrypted claim create/edit flows with covered-person/policy validation, claimed/approved amounts, status, admission, notes, and document links. Browser coverage verifies edits and lock/unlock persistence. | |
+| P7.6 | DONE | Added Home reminders for renewals and optional premium due dates plus `.ics` download with generic event descriptions and no policy number or names. Unit tests verify the 45-day window and export privacy; e2e verifies reminders. | |
 | P7.8 | DONE | Removed the duplicate placeholder route; policies and people load from encrypted records, save with valid holder/covered IDs, and reload after lock/unlock. Typecheck/lint/73 unit tests/build passed; insurance persistence e2e passed. | 3b44059 |
 | P8.1 | DONE | Person timeline and health route are implemented. | |
 | P8.2 | DONE | Confirmed lab value entry is separate from unconfirmed review data. | |
@@ -155,4 +155,4 @@ Next exact step: Add a policy detail view for attached documents, helpline, and 
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P7.4-P7.6 are not implemented to their full acceptance criteria.
+- P8-P18 rows marked DONE have not all been re-audited against their phase acceptance criteria in this continuation.

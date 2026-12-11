@@ -19,6 +19,7 @@ export function PolicyForm({ people, documents, onSave }: PolicyFormProps) {
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10))
   const [endDate, setEndDate] = useState('')
   const [premium, setPremium] = useState('')
+  const [premiumDueDate, setPremiumDueDate] = useState('')
   const [tpa, setTpa] = useState('')
   const [helpline, setHelpline] = useState('')
   const [nominee, setNominee] = useState('')
@@ -59,6 +60,7 @@ export function PolicyForm({ people, documents, onSave }: PolicyFormProps) {
       startDate,
       endDate,
       premium: premiumAmount,
+      premiumDueDate: premiumDueDate || undefined,
       tpa: tpa.trim() || undefined,
       helpline: helpline.trim() || undefined,
       nominee: nominee.trim() || undefined,
@@ -103,6 +105,7 @@ export function PolicyForm({ people, documents, onSave }: PolicyFormProps) {
         <label className="space-y-1"><span>Start date</span><input aria-label="Start date" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required className="min-h-touch w-full rounded-lg border px-3" /></label>
         <label className="space-y-1"><span>End date</span><input aria-label="End date" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} required className="min-h-touch w-full rounded-lg border px-3" /></label>
         <label className="space-y-1"><span>Premium</span><input aria-label="Premium" type="number" min="0.01" step="any" value={premium} onChange={(event) => setPremium(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
+        <label className="space-y-1"><span>Premium due date</span><input aria-label="Premium due date" type="date" value={premiumDueDate} onChange={(event) => setPremiumDueDate(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
         <label className="space-y-1"><span>TPA</span><input aria-label="TPA" value={tpa} onChange={(event) => setTpa(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
         <label className="space-y-1"><span>Helpline</span><input aria-label="Helpline" value={helpline} onChange={(event) => setHelpline(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
         <label className="space-y-1"><span>Nominee</span><input aria-label="Nominee" value={nominee} onChange={(event) => setNominee(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>

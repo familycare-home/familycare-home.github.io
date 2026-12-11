@@ -14,6 +14,7 @@ import { AddScreen } from './features/add/AddScreen'
 import { DocumentViewer } from './features/records/DocumentViewer'
 import { ReviewInbox } from './features/review/ReviewInbox'
 import { InsuranceScreen } from './features/insurance/InsuranceScreen'
+import { PolicyDetailScreen } from './features/insurance/PolicyDetailScreen'
 import { HealthScreen } from './features/health/HealthScreen'
 import { InviteScreen } from './features/family/InviteScreen'
 import { JoinScreen } from './features/family/JoinScreen'
@@ -83,6 +84,7 @@ export function App() {
           <Route path="/review" element={<ReviewInbox />} />
           <Route path="/batch" element={<BatchScreen />} />
           <Route path="/new-person" element={<NewPersonQueue />} />
+          <Route path="/insurance/:id" element={<PolicyDetailScreen />} />
           <Route path="/insurance" element={<InsuranceScreen />} />
           <Route path="/health" element={<HealthScreen />} />
           <Route path="/invite" element={<InviteScreen />} />

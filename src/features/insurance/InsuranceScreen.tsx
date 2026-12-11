@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
-import type { DocumentRecord, PersonRecord, PolicyRecord, VaultRecord } from '../../core/types'
+import type { ClaimRecord, DocumentRecord, PersonRecord, PolicyRecord, VaultRecord } from '../../core/types'
 import { renewalStatus } from '../../core/types'
 import { get, put } from '../../store/repo'
 import { listBlobPaths } from '../../store/db'
 import { PolicyForm } from './PolicyForm'
 import { buildCoverageRows } from './coverage'
+import { Link } from 'react-router-dom'
+import { ClaimForm } from './ClaimForm'
 
 export function InsuranceScreen() {
   const [policies, setPolicies] = useState<PolicyRecord[]>([])
   const [people, setPeople] = useState<PersonRecord[]>([])
   const [documents, setDocuments] = useState<DocumentRecord[]>([])
+  const [claims, setClaims] = useState<ClaimRecord[]>([])
   const [message, setMessage] = useState('')
 
   useEffect(() => {
@@ -25,6 +28,7 @@ export function InsuranceScreen() {
       setPolicies(records.filter((record): record is PolicyRecord => record.kind === 'policy'))
       setPeople(records.filter((record): record is PersonRecord => record.kind === 'person'))
       setDocuments(records.filter((record): record is DocumentRecord => record.kind === 'document'))
+      setClaims(records.filter((record): record is ClaimRecord => record.kind === 'claim'))
     })().catch((error: unknown) => {
       if (active) setMessage(error instanceof Error ? error.message : 'Could not load insurance records.')
     })
@@ -36,11 +40,30 @@ export function InsuranceScreen() {
     setPolicies((current) => [...current, policy])
   }
 
+  async function saveClaim(claim: ClaimRecord) {
+    await put(claim)
+    setClaims((current) => current.some((item) => item.id === claim.id)
+      ? current.map((item) => item.id === claim.id ? claim : item)
+      : [...current, claim])
+  }
+
   return (
     <section className="space-y-5">
       <h1 className="text-2xl font-semibold">Insurance</h1>
       <PolicyForm people={people} documents={documents} onSave={savePolicy} />
       {message && <p role="alert">{message}</p>}
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Claims</h2>
+        {policies.length > 0 && <ClaimForm policies={policies} people={people} documents={documents} onSave={saveClaim} />}
+        {policies.length === 0 && <p className="text-muted">Add a policy before recording a claim.</p>}
+        {claims.map((claim) => (
+          <article key={claim.id} className="space-y-2 rounded-xl border border-border bg-surface p-4">
+            <h3 className="font-semibold">{people.find((person) => person.id === claim.personId)?.fullName ?? 'Person unavailable'} — {claim.hospital}</h3>
+            <p>{policies.find((policy) => policy.id === claim.policyId)?.planName ?? 'Policy unavailable'}</p>
+            <ClaimForm claim={claim} policies={policies} people={people} documents={documents} onSave={saveClaim} />
+          </article>
+        ))}
+      </section>
       <section aria-label="Coverage matrix" className="space-y-3">
         <h2 className="text-xl font-semibold">Coverage matrix</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -84,6 +107,7 @@ export function InsuranceScreen() {
                 const document = documents.find((item) => item.id === id)
                 return document ? <p key={id}>{document.file.name}</p> : null
               })}
+              <Link className="inline-flex min-h-touch items-center underline" to={`/insurance/${policy.id}`}>Policy details for {policy.planName}</Link>
             </article>
           )
         })}

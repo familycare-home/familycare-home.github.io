@@ -19,7 +19,7 @@ export interface PolicyRecord extends Base {
   kind: 'policy'; insurer: string; planName: string; policyNumber: string;
   policyType: 'individual' | 'floater' | 'group_employer' | 'government' | 'top_up' | 'critical_illness' | 'other';
   holderId: string; coveredIds: string[]; sumInsured: number; startDate: string; endDate: string;
-  premium?: number; tpa?: string; helpline?: string; nominee?: string;
+  premium?: number; premiumDueDate?: string; tpa?: string; helpline?: string; nominee?: string;
   roomRentLimit?: string; coPayPercent?: number; waitingPeriods: { what: string; until: string }[];
   documentIds: string[];
 }
