@@ -17,7 +17,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P0.4 | DONE | Tailwind 4 design tokens, dark/system theme, reusable Card/Button primitives, HashRouter routes, desktop sidebar and phone bottom navigation added. `npm run check` passed with 1 unit test and production build. | |
 | P0.5 | DONE | Added desktop and mobile Chromium projects, 360x740 and 1440x900 smoke screenshots, and a dist external-asset guard. `npm run check` passed; `npm run e2e` passed 2 tests. | |
 | P0.6 | DONE | Added a build-only CSP/referrer injector from Reference section 7 and production dist assertions. `npm run check` passed; `npm run e2e` passed 2 production-preview tests. | |
-| P1.1 | IN PROGRESS | 3-line plan: copy the reference byte, crypto, classify, AI, and core test code without changing cryptography; verify strict exports and tests; keep reader code unwired until later ingest tasks. | |
+| P1.1 | DONE | Copied `bytes.ts`, `crypto.ts`, `classify.ts`, `ai.ts`, and adapted `core.test.ts` with 11 reference scenarios. `npm run check` passed with 12 tests. | |
+| P1.2 | IN PROGRESS | 3-line plan: add `idb` and `fake-indexeddb`; define device, blobs, outbox, and meta stores; test round trips and storage persistence. | |
 | P1.1 | TODO | | |
 | P1.2 | TODO | | |
 | P1.3 | TODO | | |

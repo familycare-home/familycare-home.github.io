@@ -24,4 +24,10 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+  {
+    files: ['src/ingest/**/*.{ts,tsx}'],
+    rules: {
+      'no-useless-escape': 'off',
+    },
+  },
 )

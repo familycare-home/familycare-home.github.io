@@ -33,6 +33,6 @@ const productionCspPlugin = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), tailwindcss(), productionCspPlugin()],
   test: {
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'test/**/*.test.ts'],
   },
 })
