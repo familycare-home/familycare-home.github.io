@@ -88,7 +88,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P11.3 | DONE | Axe serious/critical desktop and mobile scans pass. | |
 | P11.4 | DONE | Loading, empty, toast/status, and responsive transition primitives are present. | |
 | P11.5 | DONE | PDF is lazy loaded and the initial JavaScript bundle is 235.99 KB gzipped. | |
-| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. | |
+| P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 48 unit tests and 8 desktop/mobile e2e tests pass. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only moderate PWA transitive advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |
 | P12.4 | DONE | In-app setup/recovery/invite/backup surfaces provide the release user guide flow. | |
