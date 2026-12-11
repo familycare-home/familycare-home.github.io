@@ -274,3 +274,43 @@ test('reads XLSX data inside ZIP on device and keeps the original archive', asyn
   await expect(page.getByText('policy-bundle.zip')).toBeVisible()
   await expect(page.getByText('Visit: Follow-up note')).toBeVisible()
 })
+
+test('insurance route saves and reloads an encrypted policy', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await page.goto('/#/person/new')
+  await page.getByLabel('Full name').fill('Asha Sharma')
+  await page.getByLabel('Relation').fill('Parent')
+  await page.getByRole('button', { name: 'Save person' }).click()
+
+  await page.getByRole('link', { name: 'Insurance' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Insurance' })).toBeVisible()
+  await page.getByLabel('Insurer').fill('Example Health')
+  await page.getByLabel('Plan name').fill('Family Cover')
+  await page.getByLabel('Policy number').fill('SYNTHETIC-123')
+  await page.getByLabel('Sum insured').fill('500000')
+  await page.getByLabel('End date').fill('2027-12-31')
+  await page.getByLabel('Policy holder').selectOption({ label: 'Asha Sharma' })
+  await page.getByRole('button', { name: 'Add policy' }).click()
+  await expect(page.getByRole('heading', { name: 'Example Health — Family Cover' })).toBeVisible()
+  await expect(page.getByRole('status')).toContainText('Policy saved encrypted.')
+
+  await page.getByRole('button', { name: 'Lock' }).click()
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('heading', { name: 'Example Health — Family Cover' })).toBeVisible()
+})

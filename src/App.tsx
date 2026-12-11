@@ -77,7 +77,6 @@ export function App() {
             path="/add"
             element={<AddScreen />}
           />
-          <Route path="/insurance" element={<EmptyScreen title="Insurance" />} />
           <Route path="/more" element={<EmptyScreen title="More" />} />
           <Route path="/setup" element={<SetupScreen onUnlocked={() => setUnlocked(true)} />} />
           <Route path="/document/:path" element={<DocumentViewer />} />

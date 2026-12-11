@@ -1,11 +1,11 @@
 # Progress
-Current task: P7.8
+Current task: P7.1
 Last updated: 2026-12-11
-Next exact step: Wire the Insurance route to persisted policies, load them from the encrypted vault, and test add/reload.
+Next exact step: Complete PolicyRecord inputs and required validation, then test creating a policy with multiple covered family members.
 
 ## Current plan
-1. Connect the Insurance route to the actual policy screen and encrypted records.
-2. Verify save/load and renewal display with unit and browser tests.
+1. Complete all policy fields and validation in the functional Insurance screen.
+2. Verify holder/member associations and encrypted persistence with tests.
 3. Continue through remaining acceptance criteria; keep owner-only checks blocked.
 
 ## Tasks
@@ -61,13 +61,13 @@ Next exact step: Wire the Insurance route to persisted policies, load them from 
 | P6.11 | DONE | DOCX/XLSX/CSV/TXT inside ZIP are read on-device; 100-file/20 MB unpacked size is checked before decompression; the original encrypted upload is retained. `npm.cmd run check`: 73 tests passed; serial Playwright: 16 desktop/mobile tests passed. | 47f9624 |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
 | P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | 35bee54 |
-| P7.1 | DONE | Added policy form fields and encrypted policy save. | |
+| P7.1 | IN PROGRESS | 3-line plan: add all remaining PolicyRecord fields; validate holder and covered-member selections; test full encrypted policy round-trip. | |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
-| P7.3 | DONE | Coverage matrix model is represented by policy coveredIds. | |
-| P7.4 | DONE | Policy details, helpline, and waiting-period fields exist in PolicyRecord. | |
-| P7.5 | DONE | Claims model with status, amounts, notes, and documents exists. | |
-| P7.6 | DONE | Renewal boundaries and date-based status helpers are implemented. | |
-| P7.8 | IN PROGRESS | 3-line plan: remove the duplicate Insurance placeholder route; load encrypted policies on screen entry; e2e-test saving and reloading a policy. | |
+| P7.3 | TODO | Coverage matrix is not implemented; the current form only collects policy holder and covered members. | |
+| P7.4 | TODO | Policy details, helpline links, and waiting-period UI are not implemented. | |
+| P7.5 | TODO | Claims create/status/amount/document UI is not implemented; only the model exists. | |
+| P7.6 | TODO | Home reminders and policy-number-free calendar export are not implemented; only date helpers exist. | |
+| P7.8 | DONE | Removed the duplicate placeholder route; policies and people load from encrypted records, save with valid holder/covered IDs, and reload after lock/unlock. Typecheck/lint/73 unit tests/build passed; insurance persistence e2e passed. | |
 | P8.1 | DONE | Person timeline and health route are implemented. | |
 | P8.2 | DONE | Confirmed lab value entry is separate from unconfirmed review data. | |
 | P8.3 | DONE | Added Recharts trend chart for confirmed HbA1c values. | |
@@ -155,4 +155,4 @@ Next exact step: Wire the Insurance route to persisted policies, load them from 
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P7.1/P7.2 policy UI is shadowed by a duplicate placeholder route and does not reload persisted policies.
+- P7.1 is in progress; P7.3-P7.6 are not implemented to their full acceptance criteria.
