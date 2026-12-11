@@ -25,7 +25,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.6 | DONE | Added minimum 4-word or 16-character validation, a bundled 2048-word list, a random 5-word suggestion control, and unit tests. | |
 | P1.7 | IN PROGRESS | 3-line plan: refuse iframe embedding and missing Web Crypto; add unit/e2e guards before app rendering. | |
 | P1.7 | DONE | Refuses iframe embedding and missing `crypto.subtle` before rendering; unit environment guard passed. | |
-| P2.1 | IN PROGRESS | 3-line plan: copy `types.ts` into core and verify typecheck; include family and record models needed for later tasks. | |
+| P2.1 | DONE | Added the complete reference vault data model and renewal helpers. Unit typecheck passed. | |
+| P2.2 | IN PROGRESS | 3-line plan: implement encrypted record put/get/list/remove with cache and outbox; test round trips and plain-text cache safety. | |
 | P2.1 | TODO | | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
