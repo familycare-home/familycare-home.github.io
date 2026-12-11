@@ -26,7 +26,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.7 | IN PROGRESS | 3-line plan: refuse iframe embedding and missing Web Crypto; add unit/e2e guards before app rendering. | |
 | P1.7 | DONE | Refuses iframe embedding and missing `crypto.subtle` before rendering; unit environment guard passed. | |
 | P2.1 | DONE | Added the complete reference vault data model and renewal helpers. Unit typecheck passed. | |
-| P2.2 | IN PROGRESS | 3-line plan: implement encrypted record put/get/list/remove with cache and outbox; test round trips and plain-text cache safety. | |
+| P2.2 | DONE | Added encrypted record put/get/list/remove with cache and outbox queue. Unit tests cover round trip, plaintext absence, and deletion. | |
+| P2.3 | IN PROGRESS | 3-line plan: build an in-memory record index from decrypted records; add search helpers and test 500-record performance under 2 seconds. | |
 | P2.1 | TODO | | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
