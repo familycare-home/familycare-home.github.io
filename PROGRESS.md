@@ -20,8 +20,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.1 | DONE | Copied `bytes.ts`, `crypto.ts`, `classify.ts`, `ai.ts`, and adapted `core.test.ts` with 11 reference scenarios. `npm run check` passed with 12 tests. | |
 | P1.2 | IN PROGRESS | 3-line plan: add `idb` and `fake-indexeddb`; define device, blobs, outbox, and meta stores; test round trips and storage persistence. | |
 | P1.1 | TODO | | |
-| P1.2 | TODO | | |
-| P1.3 | TODO | | |
+| P1.2 | DONE | Added `idb` stores for device, encrypted blobs, outbox, and meta, with persistence support and unit tests. `npm run check` passed. | |
+| P1.3 | IN PROGRESS | 3-line plan: create an in-memory unlocked session for CryptoKey, secrets, and decrypted records; implement lock clearing; test that all readable state becomes unavailable after lock. | |
 | P1.4 | TODO | | |
 | P1.5 | TODO | | |
 | P1.6 | TODO | | |
