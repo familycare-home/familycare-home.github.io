@@ -24,7 +24,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.5 | DONE | Added a 5-minute idle/background auto-lock timer wired to the unlocked app. Unit tests passed for idle lock and activity reset. | |
 | P1.6 | DONE | Added minimum 4-word or 16-character validation, a bundled 2048-word list, a random 5-word suggestion control, and unit tests. | |
 | P1.7 | IN PROGRESS | 3-line plan: refuse iframe embedding and missing Web Crypto; add unit/e2e guards before app rendering. | |
-| P1.7 | TODO | | |
+| P1.7 | DONE | Refuses iframe embedding and missing `crypto.subtle` before rendering; unit environment guard passed. | |
+| P2.1 | IN PROGRESS | 3-line plan: copy `types.ts` into core and verify typecheck; include family and record models needed for later tasks. | |
 | P2.1 | TODO | | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
