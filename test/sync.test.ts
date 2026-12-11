@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { ConflictError, GitHubStore } from '../src/store/sync'
+import { ConflictError, GitHubStore, friendlyGitHubError } from '../src/store/sync'
 import { fromUtf8, fromB64, toB64, utf8 } from '../src/core/bytes'
 
 function fakeGitHub() {
@@ -57,6 +57,12 @@ function fakeGitHub() {
 const ref = { owner: 'o', repo: 'r', branch: 'main', token: 'x' }
 
 describe('GitHub sync', () => {
+  test('maps friendly sync errors', () => {
+    expect(friendlyGitHubError(401)).toContain('expired')
+    expect(friendlyGitHubError(403)).toContain('write permission')
+    expect(friendlyGitHubError(404)).toContain('permission')
+    expect(friendlyGitHubError(429)).toContain('rate limit')
+  })
   test('write, read back, and delete', async () => {
     const store = new GitHubStore(ref, fakeGitHub().fetcher)
     const snap = await store.commit(await store.snapshot(), [{ path: 'data/a.enc', data: utf8('one') }])

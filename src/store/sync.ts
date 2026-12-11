@@ -20,6 +20,14 @@ export class ConflictError extends Error {
   }
 }
 
+export function friendlyGitHubError(status: number): string {
+  if (status === 401) return 'The token expired. Open Setup to add a new token.'
+  if (status === 403) return 'The token does not have write permission for this private repository.'
+  if (status === 404) return 'Repository or write permission was not found.'
+  if (status === 429) return 'GitHub rate limit reached. Wait and try again.'
+  return 'Sync could not finish. Check your connection and try again.'
+}
+
 type Fetch = typeof fetch
 
 export class GitHubStore {

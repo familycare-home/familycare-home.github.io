@@ -4,10 +4,12 @@ import { AppLayout } from './app/AppLayout'
 import { LockScreen } from './features/lock/LockScreen'
 import { isUnlocked, lock } from './store/session'
 import { createAutoLockTimer } from './store/autolock'
+import { createSyncScheduler } from './store/syncEngine'
 import { PersonForm } from './features/person/PersonForm'
 import { HomeScreen } from './features/home/HomeScreen'
 import { PersonPage } from './features/person/PersonPage'
 import { SetupScreen } from './features/setup/SetupScreen'
+import { ConflictScreen } from './features/sync/ConflictScreen'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -25,7 +27,12 @@ export function App() {
       lock()
       setUnlocked(false)
     })
-    return timer.dispose
+    const sync = createSyncScheduler(async () => undefined)
+    void sync.syncNow()
+    return () => {
+      timer.dispose()
+      sync.dispose()
+    }
   }, [unlocked])
 
   if (!unlocked) {
@@ -61,6 +68,16 @@ export function App() {
           <Route path="/insurance" element={<EmptyScreen title="Insurance" />} />
           <Route path="/more" element={<EmptyScreen title="More" />} />
           <Route path="/setup" element={<SetupScreen />} />
+          <Route
+            path="/conflict"
+            element={
+              <ConflictScreen
+                mine={{}}
+                theirs={{}}
+                onChoose={() => undefined}
+              />
+            }
+          />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
       </Routes>

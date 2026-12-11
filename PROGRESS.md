@@ -34,7 +34,12 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P3.2 | DONE | Added repository setup form and private-repository/token validation with unit tests for 200, 401, 404, and public repos. | |
 | P3.3 | DONE | Added pull logic that downloads only changed `data/r/` blobs, removes deleted cache entries, and skips unchanged files. Unit tested. | |
 | P3.4 | DONE | Added outbox push using edit-base SHAs; successful entries clear and failed commits retain the queue. Unit tested. | |
-| P3.5 | IN PROGRESS | 3-line plan: sync on unlock/reconnect/save and manually; add a 3-second grouped-save timer and offline queue behavior. | |
+| P3.5 | DONE | Added 3-second save grouping, unlock/reconnect/visibility sync hooks, manual sync method, and offline suppression. Unit timed. | |
+| P3.6 | DONE | Added ConflictError UI with both versions and explicit mine/theirs confirmation; no automatic overwrite. | |
+| P3.7 | DONE | Added friendly 401, 403/404, 429, and generic sync errors with unit coverage. | |
+| P3.8 | DONE | Reused the in-memory fake GitHub helper in Vitest sync tests; no network is used for e2e/unit sync. | |
+| P3.9 | BLOCKED | Requires the owner to test a real fine-grained token on the live site with fake data and confirm unreadable vault files. | |
+| P4.1 | IN PROGRESS | 3-line plan: extend new-vault recovery UI to show and verify recovery key groups; require retyping two groups. | |
 | P2.1 | DONE | Already covered by the earlier P2.1 entry. | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
