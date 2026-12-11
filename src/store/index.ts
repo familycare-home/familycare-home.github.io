@@ -1,7 +1,11 @@
 import type { VaultRecord } from '../core/types'
 
 export class RecordIndex {
-  constructor(private records: VaultRecord[]) {}
+  private records: VaultRecord[]
+
+  constructor(records: VaultRecord[]) {
+    this.records = records
+  }
 
   all(): VaultRecord[] {
     return [...this.records]
