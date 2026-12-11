@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import JSZip from 'jszip'
 
 test('responsive shell loads without console errors', async ({ page }) => {
   const consoleErrors: string[] = []
@@ -226,4 +227,50 @@ test('new-person queue groups files and supports create, alias, and skip', async
   await page.getByLabel('Person').selectOption({ label: 'Nisha Patel' })
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Document confirmed and filed.')
+})
+
+test('reads XLSX data inside ZIP on device and keeps the original archive', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await page.getByRole('link', { name: 'Add' }).first().click()
+
+  const workbook = new JSZip()
+  workbook.file('xl/sharedStrings.xml', '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>Patient: Kiran Patel</t></si><si><t>DOB: 1990-04-03</t></si><si><t>Sex: Male</t></si></sst>')
+  workbook.file('xl/worksheets/sheet1.xml', '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row></sheetData></worksheet>')
+  const workbookBytes = await workbook.generateAsync({ type: 'uint8array' })
+  const wordDocument = new JSZip()
+  wordDocument.file('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Visit: Follow-up note</w:t></w:r></w:p></w:body></w:document>')
+  const wordBytes = await wordDocument.generateAsync({ type: 'uint8array' })
+  const archive = new JSZip()
+  archive.file('records/members.xlsx', workbookBytes, { binary: true })
+  archive.file('records/note.docx', wordBytes, { binary: true })
+  const archiveBytes = await archive.generateAsync({ type: 'uint8array' })
+  await page.getByLabel('Choose files').setInputFiles({
+    name: 'policy-bundle.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(archiveBytes),
+  })
+  await page.getByRole('button', { name: 'Save and review files' }).click()
+  await expect(page.getByRole('heading', { name: 'New person found' })).toBeVisible()
+  await expect(page.getByText('Kiran Patel')).toBeVisible()
+  await expect(page.getByLabel('Date of birth')).toHaveValue('1990-04-03')
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('button', { name: 'Continue to batch review' }).click()
+  await page.getByRole('link', { name: 'Review Inbox' }).click()
+  await expect(page.getByText('policy-bundle.zip')).toBeVisible()
+  await expect(page.getByText('Visit: Follow-up note')).toBeVisible()
 })

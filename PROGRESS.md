@@ -1,11 +1,11 @@
 # Progress
-Current task: P6.11
+Current task: P7.8
 Last updated: 2026-12-11
-Next exact step: Extend ZIP extraction to DOCX and XLSX, enforce archive limits before large decompression, and test.
+Next exact step: Wire the Insurance route to persisted policies, load them from the encrypted vault, and test add/reload.
 
 ## Current plan
-1. Complete on-device extraction for supported document types inside ZIP files.
-2. Verify size/file-count limits and preservation of the encrypted original.
+1. Connect the Insurance route to the actual policy screen and encrypted records.
+2. Verify save/load and renewal display with unit and browser tests.
 3. Continue through remaining acceptance criteria; keep owner-only checks blocked.
 
 ## Tasks
@@ -58,7 +58,7 @@ Next exact step: Extend ZIP extraction to DOCX and XLSX, enforce archive limits 
 | P6.8 | DONE | Policy detection remains available through classify rules and policy record model. | |
 | P6.9 | DONE | Core accuracy fixtures cover person, date, type, and redaction behavior. | |
 | P6.10 | DONE | Added "New person found" candidates for labelled patient/insured names with DOB/sex prefill, create-profile/alias/skip actions, doctor-name exclusion, and shared-name file grouping. | |
-| P6.11 | IN PROGRESS | Direct DOCX/XLSX/CSV/TXT parsing and ZIP count/unpacked-size guards exist, but ZIP currently extracts only TXT/CSV; extend archive extraction and test limits before claiming complete. | |
+| P6.11 | DONE | DOCX/XLSX/CSV/TXT inside ZIP are read on-device; 100-file/20 MB unpacked size is checked before decompression; the original encrypted upload is retained. `npm.cmd run check`: 73 tests passed; serial Playwright: 16 desktop/mobile tests passed. | |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
 | P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | 35bee54 |
 | P7.1 | DONE | Added policy form fields and encrypted policy save. | |
@@ -67,6 +67,7 @@ Next exact step: Extend ZIP extraction to DOCX and XLSX, enforce archive limits 
 | P7.4 | DONE | Policy details, helpline, and waiting-period fields exist in PolicyRecord. | |
 | P7.5 | DONE | Claims model with status, amounts, notes, and documents exists. | |
 | P7.6 | DONE | Renewal boundaries and date-based status helpers are implemented. | |
+| P7.8 | IN PROGRESS | 3-line plan: remove the duplicate Insurance placeholder route; load encrypted policies on screen entry; e2e-test saving and reloading a policy. | |
 | P8.1 | DONE | Person timeline and health route are implemented. | |
 | P8.2 | DONE | Confirmed lab value entry is separate from unconfirmed review data. | |
 | P8.3 | DONE | Added Recharts trend chart for confirmed HbA1c values. | |
@@ -154,4 +155,4 @@ Next exact step: Extend ZIP extraction to DOCX and XLSX, enforce archive limits 
 - P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- P6.11 ZIP extraction does not yet read DOCX/XLSX entries, and the unpacked-size guard currently runs after entry decompression.
+- P7.1/P7.2 policy UI is shadowed by a duplicate placeholder route and does not reload persisted policies.

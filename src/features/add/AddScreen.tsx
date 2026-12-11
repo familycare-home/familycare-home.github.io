@@ -39,6 +39,7 @@ export function AddScreen() {
       for (const file of files) {
         const id = crypto.randomUUID()
         const sha256 = await sha256File(file)
+        const text = await readDocumentText(file)
         const filePath = `data/f/${id}.enc`
         const encrypted = await seal(key, filePath, new Uint8Array(await file.arrayBuffer()))
         await setBlob(filePath, encrypted)
@@ -60,7 +61,7 @@ export function AddScreen() {
           title: file.name,
           tags: [],
           file: { path: filePath, name: file.name, mime: file.type, size: file.size, sha256 },
-          text: await readDocumentText(file),
+          text,
           status: 'needs_review',
         }
         await put(record)

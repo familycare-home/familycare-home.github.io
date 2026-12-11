@@ -136,6 +136,7 @@ Rule: `features` may use `store`, `core`, `ui`. `core` imports nothing from the 
 | P7.4 | Policy page: documents, helpline `tel:` link, waiting periods | e2e |
 | P7.5 | Claims: create, status, amounts, attach documents | e2e |
 | P7.6 | Renewal and premium reminders on Home; `.ics` export with no policy number in it | Unit test of `.ics` |
+| P7.8 | Connect Insurance route to the actual policy screen and encrypted record loading; verify save/reload and renewal status. | E2E |
 
 ## P8 - Health views
 **You can now:** use it at a doctor's visit.

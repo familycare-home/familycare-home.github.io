@@ -13,6 +13,7 @@ const SEX_LABEL = /\b(?:sex|gender)\s*[:=-]\s*(male|female|other|m|f|x)\b/i
 function normalizeName(name: string): string {
   return name
     .replace(/\b(?:mr|mrs|ms)\.?\s*/gi, '')
+    .replace(/^[,;]+|[,;]+$/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
