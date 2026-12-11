@@ -88,3 +88,9 @@ export async function getMeta<T = unknown>(key: string): Promise<T | undefined> 
 export async function setMeta(key: string, value: unknown): Promise<void> {
   await (await db()).put('meta', value, key)
 }
+
+export async function estimateStorage(): Promise<{ usage: number; quota: number }> {
+  if (!navigator.storage?.estimate) return { usage: 0, quota: 0 }
+  const estimate = await navigator.storage.estimate()
+  return { usage: estimate.usage ?? 0, quota: estimate.quota ?? 0 }
+}

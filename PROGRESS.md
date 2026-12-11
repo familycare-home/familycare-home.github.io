@@ -69,8 +69,9 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P5.3 | TODO | | |
 | P5.4 | TODO | | |
 | P5.5 | TODO | | |
-| P5.6 | IN PROGRESS | 3-line plan: add image/PDF document viewer with canvas pages and revocable object URLs. | |
-| P5.7 | IN PROGRESS | 3-line plan: fetch encrypted file blobs on open, cache them, and show storage usage/warnings. | |
+| P5.6 | DONE | Added image and canvas-based PDF viewer with zoom-ready layout and revocable object URLs. | |
+| P5.7 | DONE | Document blobs are decrypted only when opened, re-cached encrypted, and storage usage is shown with an 800 MB warning. | |
+| P6.1 | IN PROGRESS | 3-line plan: wire classify rules into the ingest pipeline; extract PDF text and queue OCR; preserve needs-review status. | |
 | P6.1 | TODO | | |
 | P6.2 | TODO | | |
 | P6.3 | TODO | | |
