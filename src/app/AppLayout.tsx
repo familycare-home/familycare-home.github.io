@@ -14,7 +14,7 @@ function toggleTheme() {
   root.dataset.theme = nextTheme
 }
 
-export function AppLayout() {
+export function AppLayout({ onLocked }: { onLocked?: () => void }) {
   return (
     <div className="min-h-screen bg-off-white text-primary">
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border bg-surface p-6 md:block">
@@ -45,6 +45,17 @@ export function AppLayout() {
 
       <main className="min-h-screen px-4 pb-24 pt-6 md:ml-64 md:px-8 md:pb-8">
         <div className="mx-auto max-w-5xl">
+          {onLocked && (
+            <div className="mb-4 flex justify-end">
+              <button
+                type="button"
+                onClick={onLocked}
+                className="min-h-touch rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary"
+              >
+                Lock
+              </button>
+            </div>
+          )}
           <Outlet />
         </div>
       </main>

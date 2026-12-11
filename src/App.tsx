@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './app/AppLayout'
+import { LockScreen } from './features/lock/LockScreen'
+import { isUnlocked, lock } from './store/session'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -9,10 +12,16 @@ const EmptyScreen = ({ title }: { title: string }) => (
 )
 
 export function App() {
+  const [unlocked, setUnlocked] = useState(isUnlocked())
+
+  if (!unlocked) {
+    return <LockScreen onUnlocked={() => setUnlocked(true)} />
+  }
+
   return (
     <HashRouter>
       <Routes>
-        <Route element={<AppLayout />}>
+        <Route element={<AppLayout onLocked={() => { lock(); setUnlocked(false) }} />}>
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<EmptyScreen title="FamilyCare" />} />
           <Route path="/records" element={<EmptyScreen title="Records" />} />

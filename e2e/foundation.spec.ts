@@ -7,6 +7,8 @@ test('responsive shell loads without console errors', async ({ page }) => {
   })
 
   await page.goto('/#/home')
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Create vault' }).click()
   await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).first()).toBeVisible()
 
@@ -16,4 +18,20 @@ test('responsive shell loads without console errors', async ({ page }) => {
   })
 
   expect(consoleErrors).toEqual([])
+})
+
+test('first run creates and unlocks a passphrase box', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Create vault' }).click()
+  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Lock' }).click()
+  await page.getByLabel('Passphrase').fill('wrong passphrase')
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('alert')).toContainText('Wrong passphrase')
+
+  await page.getByLabel('Passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('heading', { name: 'FamilyCare' })).toBeVisible()
 })

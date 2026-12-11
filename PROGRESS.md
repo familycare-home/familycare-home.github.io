@@ -20,8 +20,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.1 | DONE | Copied `bytes.ts`, `crypto.ts`, `classify.ts`, `ai.ts`, and adapted `core.test.ts` with 11 reference scenarios. `npm run check` passed with 12 tests. | |
 | P1.2 | DONE | Added `idb` stores for device, encrypted blobs, outbox, and meta, with persistence support and unit tests. `npm run check` passed. | |
 | P1.3 | DONE | Added in-memory session state for the Vault Key, secrets, and decrypted records; `lock()` clears every field. Unit test passed. | |
-| P1.4 | IN PROGRESS | 3-line plan: add passphrase setup and lock screens with growing failure delay; create and seal the Vault Key box; verify wrong passphrase and first-run behavior by e2e. | |
-| P1.5 | TODO | | |
+| P1.4 | DONE | Added first-run Vault Key creation, passphrase locked box, wrong-passphrase feedback, and lock/unlock UI. `npm run check` passed; 4 production-preview e2e tests passed at desktop and mobile sizes. | |
+| P1.5 | IN PROGRESS | 3-line plan: create a 5-minute activity timer; lock on idle and after 5 minutes in the background; test with fake timers. | |
 | P1.6 | TODO | | |
 | P1.7 | TODO | | |
 | P2.1 | TODO | | |
