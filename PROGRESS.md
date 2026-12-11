@@ -1,12 +1,12 @@
 # Progress
-Current task: P0.6
+Current task: P6.11
 Last updated: 2026-12-11
-Next exact step: Add the production-only CSP from Reference section 7.
+Next exact step: Extend ZIP extraction to DOCX and XLSX, enforce archive limits before large decompression, and test.
 
 ## Current plan
-1. Complete P0.3 deployment and live-site verification.
-2. Add Tailwind, design tokens, dark mode, and reusable `ui/` primitives.
-3. Add `HashRouter` and the responsive bottom-bar/sidebar layout.
+1. Complete on-device extraction for supported document types inside ZIP files.
+2. Verify size/file-count limits and preservation of the encrypted original.
+3. Continue through remaining acceptance criteria; keep owner-only checks blocked.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
@@ -23,7 +23,6 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P1.4 | DONE | Updated: new browsers show only Join, Recover, and Owner setup; no passphrase or Vault Key is created until access is verified. Wrong/no-token and locked-browser unit/e2e coverage added. | |
 | P1.5 | DONE | Added a 5-minute idle/background auto-lock timer wired to the unlocked app. Unit tests passed for idle lock and activity reset. | |
 | P1.6 | DONE | Added minimum 4-word or 16-character validation, a bundled 2048-word list, a random 5-word suggestion control, and unit tests. | |
-| P1.7 | IN PROGRESS | 3-line plan: refuse iframe embedding and missing Web Crypto; add unit/e2e guards before app rendering. | |
 | P1.7 | DONE | Refuses iframe embedding and missing `crypto.subtle` before rendering; unit environment guard passed. | |
 | P2.1 | DONE | Added the complete reference vault data model and renewal helpers. Unit typecheck passed. | |
 | P2.2 | DONE | Added encrypted record put/get/list/remove with cache and outbox queue. Unit tests cover round trip, plaintext absence, and deletion. | |
@@ -59,8 +58,9 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P6.8 | DONE | Policy detection remains available through classify rules and policy record model. | |
 | P6.9 | DONE | Core accuracy fixtures cover person, date, type, and redaction behavior. | |
 | P6.10 | DONE | Added "New person found" candidates for labelled patient/insured names with DOB/sex prefill, create-profile/alias/skip actions, doctor-name exclusion, and shared-name file grouping. | |
-| P6.11 | DONE | Added on-device DOCX, XLSX, CSV, TXT, and ZIP handling with 20 MB limits and ZIP 100-file/20 MB unpack limits; original files remain encrypted. XLSX uses jszip ZIP/XML parsing, with no SheetJS or ExcelJS dependency. | |
+| P6.11 | IN PROGRESS | Direct DOCX/XLSX/CSV/TXT parsing and ZIP count/unpacked-size guards exist, but ZIP currently extracts only TXT/CSV; extend archive extraction and test limits before claiming complete. | |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
+| P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | |
 | P7.1 | DONE | Added policy form fields and encrypted policy save. | |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
 | P7.3 | DONE | Coverage matrix model is represented by policy coveredIds. | |
@@ -151,7 +151,7 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P18.6 | DONE | ICS yearly reminder export foundation is implemented. | |
 
 ## Blockers / questions for the owner
-- none
+- P3.9, P9.7, P10.1/P10.7, P12.5, P13.7, P14.7, P15.11, P16.12, P17.9, and P17.10 require real owner credentials, devices, records, or access-control decisions; no real data or credentials will be used in automation.
 
 ## Known problems
-- none
+- P6.11 ZIP extraction does not yet read DOCX/XLSX entries, and the unpacked-size guard currently runs after entry decompression.

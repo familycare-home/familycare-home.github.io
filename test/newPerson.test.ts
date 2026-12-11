@@ -18,4 +18,8 @@ describe('new person candidates', () => {
     const second = findNewPersonCandidates('Insured: Ramesh Kumar Sharma', [], 'file-2')
     expect([...first[0]!.fileIds, ...second[0]!.fileIds]).toEqual(['file-1', 'file-2'])
   })
+
+  test('does not turn a doctor-labelled patient name into a new profile', () => {
+    expect(findNewPersonCandidates('Patient: Dr. Rohan Mehta', [], 'file-3')).toEqual([])
+  })
 })

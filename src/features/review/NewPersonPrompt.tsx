@@ -1,69 +1,87 @@
 import { useState } from 'react'
 import type { NewPersonCandidate } from '../../ingest/newPerson'
 import type { PersonRecord } from '../../core/types'
+import { fileDocumentsToPerson } from '../../ingest/reviewWorkspace'
 import { put } from '../../store/repo'
-import { get } from '../../store/repo'
-import { listBlobPaths } from '../../store/db'
 import { Button } from '../../ui/Button'
 
 interface NewPersonPromptProps {
   candidate: NewPersonCandidate
+  people: PersonRecord[]
   onDone: () => void
 }
 
-export function NewPersonPrompt({ candidate, onDone }: NewPersonPromptProps) {
+export function NewPersonPrompt({ candidate, people, onDone }: NewPersonPromptProps) {
   const [fullName, setFullName] = useState(candidate.name)
   const [dob, setDob] = useState(candidate.dob ?? '')
   const [sex, setSex] = useState<'F' | 'M' | 'X' | ''>(candidate.sex ?? '')
-  const [existingAlias, setExistingAlias] = useState('')
+  const [existingPersonId, setExistingPersonId] = useState('')
+  const [message, setMessage] = useState('')
 
   async function createProfile() {
-    const person: PersonRecord = {
-      id: crypto.randomUUID(),
-      kind: 'person',
-      updatedAt: new Date().toISOString(),
-      updatedBy: 'device',
-      fullName,
-      aliases: [],
-      dob: dob || undefined,
-      sex: sex || undefined,
-      relation: 'Family',
-      allergies: [],
-      conditions: [],
-      emergencyContacts: [],
+    try {
+      const person: PersonRecord = {
+        id: crypto.randomUUID(),
+        kind: 'person',
+        updatedAt: new Date().toISOString(),
+        updatedBy: 'device',
+        fullName,
+        aliases: [],
+        dob: dob || undefined,
+        sex: sex || undefined,
+        relation: 'Family',
+        allergies: [],
+        conditions: [],
+        emergencyContacts: [],
+      }
+      await put(person)
+      await fileDocumentsToPerson(candidate.fileIds, person.id)
+      onDone()
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not create this profile.')
     }
-    await put(person)
-    onDone()
   }
 
   async function saveAlias() {
-    if (!existingAlias.trim()) return
-    const paths = await listBlobPaths()
-    for (const path of paths) {
-      if (!path.startsWith('data/r/')) continue
-      const id = path.slice(7, -4)
-      const person = await get<PersonRecord>(id)
-      if (person?.kind === 'person' && person.fullName.toLowerCase() === existingAlias.trim().toLowerCase()) {
+    const person = people.find((item) => item.id === existingPersonId)
+    if (!person) return
+    try {
+      if (!person.aliases.some((alias) => alias.toLowerCase() === candidate.name.toLowerCase())) {
         await put({ ...person, aliases: [...person.aliases, candidate.name] })
-        break
       }
+      await fileDocumentsToPerson(candidate.fileIds, person.id)
+      onDone()
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not save this alias.')
     }
-    onDone()
   }
 
   return (
     <section className="max-w-xl space-y-4 rounded-xl border border-border bg-surface p-5">
       <h1 className="text-2xl font-semibold">New person found</h1>
-      <label className="block space-y-1"><span>Name</span><input value={fullName} onChange={(event) => setFullName(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
+      <p>{candidate.name}</p>
+      <label className="block space-y-1"><span>Profile name</span><input value={fullName} onChange={(event) => setFullName(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
       <label className="block space-y-1"><span>Date of birth</span><input type="date" value={dob} onChange={(event) => setDob(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
-      <label className="block space-y-1"><span>Sex</span><select value={sex} onChange={(event) => setSex(event.target.value as 'F' | 'M' | 'X')} className="min-h-touch w-full rounded-lg border px-3"><option value="">Unknown</option><option value="F">Female</option><option value="M">Male</option><option value="X">X</option></select></label>
+      <label className="block space-y-1"><span>Sex</span><select value={sex} onChange={(event) => setSex(event.target.value as 'F' | 'M' | 'X' | '')} className="min-h-touch w-full rounded-lg border px-3"><option value="">Unknown</option><option value="F">Female</option><option value="M">Male</option><option value="X">X</option></select></label>
       <p className="text-sm text-muted">{candidate.fileIds.length} file(s) share this name.</p>
+      {!!candidate.sharedFileIds?.length && (
+        <p className="text-sm text-amber-700">
+          A policy file lists multiple people and will stay in Review Inbox until you choose where it belongs.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={createProfile}>Create profile</Button>
+        <Button type="button" onClick={() => void createProfile()} disabled={!fullName.trim()}>Create profile</Button>
         <Button type="button" variant="secondary" onClick={onDone}>Skip</Button>
       </div>
-      <label className="block space-y-1"><span>This is an existing person (full name)</span><input value={existingAlias} onChange={(event) => setExistingAlias(event.target.value)} className="min-h-touch w-full rounded-lg border px-3" /></label>
-      <Button type="button" variant="secondary" onClick={saveAlias} disabled={!existingAlias.trim()}>Save as an alias</Button>
+      <label className="block space-y-1">
+        <span>This is an existing person</span>
+        <select value={existingPersonId} onChange={(event) => setExistingPersonId(event.target.value)} className="min-h-touch w-full rounded-lg border px-3">
+          <option value="">Choose an existing person</option>
+          {people.map((person) => <option key={person.id} value={person.id}>{person.fullName}</option>)}
+        </select>
+      </label>
+      <Button type="button" variant="secondary" onClick={() => void saveAlias()} disabled={!existingPersonId}>Save as an alias</Button>
+      {message && <p role="alert">{message}</p>}
     </section>
   )
 }

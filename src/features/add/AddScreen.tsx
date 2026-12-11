@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { seal } from '../../core/crypto'
 import type { DocumentRecord } from '../../core/types'
 import { put } from '../../store/repo'
@@ -8,6 +9,7 @@ import { readDocumentText, sha256File, shrinkImage, validateFile } from '../../i
 import { Button } from '../../ui/Button'
 
 export function AddScreen() {
+  const navigate = useNavigate()
   const [files, setFiles] = useState<File[]>([])
   const [message, setMessage] = useState('')
   const [seenHashes, setSeenHashes] = useState<Set<string>>(new Set())
@@ -33,37 +35,41 @@ export function AddScreen() {
       setMessage('Unlock the vault before uploading.')
       return
     }
-    for (const file of files) {
-      const id = crypto.randomUUID()
-      const sha256 = await sha256File(file)
-      const filePath = `data/f/${id}.enc`
-      const encrypted = await seal(key, filePath, new Uint8Array(await file.arrayBuffer()))
-      await setBlob(filePath, encrypted)
-      await addOutbox({
-        id: crypto.randomUUID(),
-        path: filePath,
-        type: 'put',
-        data: encrypted,
-        createdAt: Date.now(),
-      })
-      const record: DocumentRecord = {
-        id,
-        kind: 'document',
-        updatedAt: new Date().toISOString(),
-        updatedBy: 'device',
-        personId: null,
-        docType: 'other',
-        date: null,
-        title: file.name,
-        tags: [],
-        file: { path: filePath, name: file.name, mime: file.type, size: file.size, sha256 },
-        text: await readDocumentText(file),
-        status: 'needs_review',
+    try {
+      for (const file of files) {
+        const id = crypto.randomUUID()
+        const sha256 = await sha256File(file)
+        const filePath = `data/f/${id}.enc`
+        const encrypted = await seal(key, filePath, new Uint8Array(await file.arrayBuffer()))
+        await setBlob(filePath, encrypted)
+        await addOutbox({
+          id: crypto.randomUUID(),
+          path: filePath,
+          type: 'put',
+          data: encrypted,
+          createdAt: Date.now(),
+        })
+        const record: DocumentRecord = {
+          id,
+          kind: 'document',
+          updatedAt: new Date().toISOString(),
+          updatedBy: 'device',
+          personId: null,
+          docType: 'other',
+          date: null,
+          title: file.name,
+          tags: [],
+          file: { path: filePath, name: file.name, mime: file.type, size: file.size, sha256 },
+          text: await readDocumentText(file),
+          status: 'needs_review',
+        }
+        await put(record)
       }
-      await put(record)
+      setFiles([])
+      navigate('/new-person')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not save uploaded files.')
     }
-    setMessage(`${files.length} file(s) saved encrypted and queued for review.`)
-    setFiles([])
   }
 
   return (
@@ -74,7 +80,7 @@ export function AddScreen() {
         onDrop={(event) => { event.preventDefault(); void addFiles([...event.dataTransfer.files]) }}
         className="rounded-xl border border-dashed border-border bg-surface p-8 text-center"
       >
-        Drop PDF or image files here
+        Drop supported files here
       </div>
       <input
         aria-label="Choose files"
@@ -94,7 +100,7 @@ export function AddScreen() {
       />
       {files.map((file) => <p key={`${file.name}-${file.size}`} className="text-sm">{file.name}</p>)}
       {message && <p role="status">{message}</p>}
-      <Button type="button" disabled={files.length === 0} onClick={() => void save()}>Save encrypted files</Button>
+      <Button type="button" disabled={files.length === 0} onClick={() => void save()}>Save and review files</Button>
     </section>
   )
 }

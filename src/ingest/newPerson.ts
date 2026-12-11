@@ -3,15 +3,16 @@ export interface NewPersonCandidate {
   dob?: string
   sex?: 'F' | 'M' | 'X'
   fileIds: string[]
+  sharedFileIds?: string[]
   confidence: number
 }
 
-const DOB_LABEL = /(?:dob|date of birth|birth date)\s*[:=-]\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/gi
+const DOB_LABEL = /(?:dob|date of birth|birth date)\s*[:=-]\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i
 const SEX_LABEL = /\b(?:sex|gender)\s*[:=-]\s*(male|female|other|m|f|x)\b/i
 
 function normalizeName(name: string): string {
   return name
-    .replace(/\b(?:mr|mrs|ms|dr)\.?\s*/gi, '')
+    .replace(/\b(?:mr|mrs|ms)\.?\s*/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
@@ -37,10 +38,13 @@ export function findNewPersonCandidates(
   const dobMatch = DOB_LABEL.exec(text)
   const sexMatch = SEX_LABEL.exec(text)
   const candidates = new Map<string, NewPersonCandidate>()
-  const lineLabel = /^\s*(?:patient|insured|beneficiary|member|covered member|policyholder)\s*[:=-]\s*(.+)$/gi
+  const lineLabel = /^\s*(?:patient|insured(?: members?)?|beneficiary|members?|covered member|policyholder)\s*[:=-]\s*(.+)$/gim
   for (const match of text.matchAll(lineLabel)) {
     const rawName = (match[1] ?? '').split(/\b(?:DOB|date of birth|birth date|sex|gender)\b/i)[0] ?? ''
-    const names = rawName.split(/(?:,|;|\band\b)/gi).map(normalizeName).filter(Boolean)
+    const names = rawName.split(/(?:,|;|\band\b)/gi)
+      .filter((name) => !/\b(?:doctor|dr)\b/i.test(name))
+      .map(normalizeName)
+      .filter(Boolean)
     for (const name of names) {
       if (!name || /\bdoctor\b|\bdr\b/i.test(name)) continue
       const key = name.toLowerCase()
@@ -55,8 +59,8 @@ export function findNewPersonCandidates(
       } else {
         candidates.set(key, {
           name,
-          dob: dobMatch ? normalizeDob(dobMatch[1] ?? '') : undefined,
-          sex,
+          dob: names.length === 1 && dobMatch ? normalizeDob(dobMatch[1] ?? '') : undefined,
+          sex: names.length === 1 ? sex : undefined,
           fileIds: [fileId],
           confidence: 0.9,
         })

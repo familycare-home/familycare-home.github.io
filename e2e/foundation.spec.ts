@@ -127,3 +127,103 @@ test('visitor cannot reach app with no token and wrong token is rejected', async
   await page.getByRole('button', { name: 'Test and save' }).click()
   await expect(page.getByRole('alert')).toContainText('Token expired or invalid')
 })
+
+test('upload results flow into a confirmed batch group', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+
+  await page.goto('/#/person/new')
+  await page.getByLabel('Full name').fill('Asha Sharma')
+  await page.getByLabel('Relation').fill('Parent')
+  await page.getByRole('button', { name: 'Save person' }).click()
+  await page.getByRole('link', { name: 'Add' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Add documents' })).toBeVisible()
+  await page.getByLabel('Choose files').setInputFiles({
+    name: 'lab-report.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Patient: Asha Sharma\nReport Date: 2026-01-12'),
+  })
+  await page.getByRole('button', { name: 'Save and review files' }).click()
+  await page.getByRole('button', { name: 'Continue to batch review' }).click()
+  await expect(page.getByRole('heading', { name: 'Asha Sharma' })).toBeVisible()
+  await page.getByRole('button', { name: 'Confirm all' }).click()
+  await expect(page.getByRole('status')).toContainText('1 file(s) confirmed for Asha Sharma.')
+})
+
+test('new-person queue groups files and supports create, alias, and skip', async ({ page }) => {
+  await page.goto('/#/home')
+  await page.getByRole('button', { name: 'Owner setup' }).click()
+  await page.route('https://api.github.com/repos/familycare-home/vault-data', async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        full_name: 'familycare-home/vault-data',
+        private: true,
+        permissions: { pull: true, push: true },
+      }),
+    }),
+  )
+  await page.getByLabel('Fine-grained token').fill('sample-token')
+  await page.getByLabel('Confirm passphrase').fill('mango river lantern copper seven')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await page.getByRole('link', { name: 'Add' }).first().click()
+
+  await page.getByLabel('Choose files').setInputFiles([
+    {
+      name: 'nisha-lab.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Patient: Nisha Patel\nDOB: 2001-02-03 Sex: Female'),
+    },
+    {
+      name: 'nisha-bill.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Patient: Nisha Patel'),
+    },
+    {
+      name: 'rohan-policy.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Insured: Rohan Patel'),
+    },
+    {
+      name: 'mina-note.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Patient: Mina Shah'),
+    },
+  ])
+  await page.getByRole('button', { name: 'Save and review files' }).click()
+  await expect(page.getByRole('heading', { name: 'New person found' })).toBeVisible()
+  await expect(page.getByLabel('Date of birth')).toHaveValue('2001-02-03')
+  await expect(page.getByLabel('Sex')).toHaveValue('F')
+  await expect(page.getByText('2 file(s) share this name.')).toBeVisible()
+  await page.getByRole('button', { name: 'Create profile' }).click()
+
+  await expect(page.getByText('New person found')).toBeVisible()
+  await expect(page.getByText('Mina Shah')).toBeVisible()
+  await page.getByLabel('This is an existing person').selectOption({ label: 'Nisha Patel' })
+  await page.getByRole('button', { name: 'Save as an alias' }).click()
+
+  await expect(page.getByText('New person found')).toBeVisible()
+  await expect(page.getByText('Rohan Patel')).toBeVisible()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('button', { name: 'Continue to batch review' }).click()
+  await expect(page.getByRole('heading', { name: 'Uncertain' })).toBeVisible()
+  await page.getByRole('link', { name: 'Review Inbox' }).click()
+  await page.getByLabel('Person').selectOption({ label: 'Nisha Patel' })
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Document confirmed and filed.')
+})
