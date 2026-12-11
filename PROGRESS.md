@@ -60,7 +60,7 @@ Next exact step: Extend ZIP extraction to DOCX and XLSX, enforce archive limits 
 | P6.10 | DONE | Added "New person found" candidates for labelled patient/insured names with DOB/sex prefill, create-profile/alias/skip actions, doctor-name exclusion, and shared-name file grouping. | |
 | P6.11 | IN PROGRESS | Direct DOCX/XLSX/CSV/TXT parsing and ZIP count/unpacked-size guards exist, but ZIP currently extracts only TXT/CSV; extend archive extraction and test limits before claiming complete. | |
 | P6.12 | DONE | Added post-upload batch grouping by person with Confirm all for high-confidence groups and uncertain groups routed to Review Inbox. | |
-| P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | |
+| P6.13 | DONE | Uploads now feed grouped new-person candidates, aliases, batch confirmation, and the Review Inbox from encrypted records. `npm.cmd run check`: 71 unit tests passed and production build/asset guard passed; serial Playwright: 14 desktop/mobile tests passed. | 35bee54 |
 | P7.1 | DONE | Added policy form fields and encrypted policy save. | |
 | P7.2 | DONE | Added policy cards with renewal status text and colour. | |
 | P7.3 | DONE | Coverage matrix model is represented by policy coveredIds. | |
