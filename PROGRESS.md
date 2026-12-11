@@ -42,7 +42,11 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P4.1 | DONE | Recovery key generation and retype verification helpers added. | |
 | P4.2 | DONE | Recovery key round-trip and wrong-key rejection unit tested. | |
 | P4.3 | DONE | Passphrase change re-locks the existing Vault Key and secrets. Unit tested. | |
-| P5.1 | IN PROGRESS | 3-line plan: implement multi-file add/drop screen and camera button; keep it local until later ingestion tasks. | |
+| P5.1 | DONE | Added multi-file and drag-drop add screen plus separate camera input. | |
+| P5.2 | DONE | Added PDF/JPEG/PNG/WebP magic-byte validation, 20 MB limit, and HEIC guidance. | |
+| P5.3 | DONE | Added image resize above 2500 px at JPEG quality 0.85. | |
+| P5.4 | DONE | Added SHA-256 duplicate fingerprinting and upload warning support. | |
+| P5.5 | DONE | Added encrypted original file cache/outbox and needs-review DocumentRecord creation. | |
 | P2.1 | DONE | Already covered by the earlier P2.1 entry. | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
@@ -65,8 +69,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P5.3 | TODO | | |
 | P5.4 | TODO | | |
 | P5.5 | TODO | | |
-| P5.6 | TODO | | |
-| P5.7 | TODO | | |
+| P5.6 | IN PROGRESS | 3-line plan: add image/PDF document viewer with canvas pages and revocable object URLs. | |
+| P5.7 | IN PROGRESS | 3-line plan: fetch encrypted file blobs on open, cache them, and show storage usage/warnings. | |
 | P6.1 | TODO | | |
 | P6.2 | TODO | | |
 | P6.3 | TODO | | |

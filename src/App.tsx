@@ -10,6 +10,7 @@ import { HomeScreen } from './features/home/HomeScreen'
 import { PersonPage } from './features/person/PersonPage'
 import { SetupScreen } from './features/setup/SetupScreen'
 import { ConflictScreen } from './features/sync/ConflictScreen'
+import { AddScreen } from './features/add/AddScreen'
 
 const EmptyScreen = ({ title }: { title: string }) => (
   <section className="space-y-2">
@@ -58,12 +59,7 @@ export function App() {
           <Route path="/records" element={<EmptyScreen title="Records" />} />
           <Route
             path="/add"
-            element={
-              <PersonForm
-                onSaved={() => { window.location.hash = '#/home' }}
-                onCancelled={() => { window.location.hash = '#/home' }}
-              />
-            }
+            element={<AddScreen />}
           />
           <Route path="/insurance" element={<EmptyScreen title="Insurance" />} />
           <Route path="/more" element={<EmptyScreen title="More" />} />
