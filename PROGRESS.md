@@ -32,7 +32,8 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P2.5 | DONE | Added Home family cards loaded from encrypted cache and a Person page with header and timeline placeholder. E2e verifies the saved person appears. | |
 | P3.1 | DONE | Added atomic GitHub Git Data snapshot/read/commit/delete support and fake-GitHub tests for writes, conflicts, and push races. | |
 | P3.2 | DONE | Added repository setup form and private-repository/token validation with unit tests for 200, 401, 404, and public repos. | |
-| P3.3 | IN PROGRESS | 3-line plan: implement pull snapshot and changed blob download logic; retain snapshots in meta and avoid unchanged downloads. | |
+| P3.3 | DONE | Added pull logic that downloads only changed `data/r/` blobs, removes deleted cache entries, and skips unchanged files. Unit tested. | |
+| P3.4 | IN PROGRESS | 3-line plan: implement outbox push using each entry's edit base SHA; keep entries on failure and clear only successful entries. | |
 | P2.1 | DONE | Already covered by the earlier P2.1 entry. | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
