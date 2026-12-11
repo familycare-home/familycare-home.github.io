@@ -1,12 +1,11 @@
 # Progress
-Current task: P11.4
+Current task: P11.5
 Last updated: 2026-12-11
-Next exact step: Reduce the measured 256.03 KB gzipped initial JavaScript below 250 KB by lazy-loading heavy routes and verify with the production build.
+Next exact step: Audit P12 release-hardening claims against their acceptance criteria and current tests, then correct any unsupported DONE rows.
 
 ## Current plan
-1. Finish P11 install guidance, accessibility, polish, and performance against acceptance tests.
-2. Audit P12 release-hardening claims and correct missing evidence.
-3. Keep owner-only, live-provider, real-record, and repository-rotation checkpoints blocked.
+1. Audit P12 release-hardening claims and correct any missing evidence or implementation.
+2. Keep owner-only, live-provider, real-record, and repository-rotation checkpoints blocked.
 
 ## Tasks
 | ID | Status (TODO / IN PROGRESS / DONE / BLOCKED) | Evidence | Commit |
@@ -91,7 +90,7 @@ Next exact step: Reduce the measured 256.03 KB gzipped initial JavaScript below 
 | P11.2 | DONE | Added one-time install guidance with iPhone Safari and Android Chrome steps; dismissal persists in local IndexedDB, and storage failures are shown. `npm.cmd run check`: 92 tests passed; install-guide e2e passed on desktop and mobile. | |
 | P11.3 | DONE | Added serious/critical axe scans across first-run, setup/recovery/join, upload/batch/review, insurance, health, backup, member, viewer, and conflict screens; verified keyboard focus order and persistent large-text preference. `npm.cmd run check`: 92 tests passed; serial Playwright: 28/28 passed on desktop/mobile. | 260ff53 |
 | P11.4 | DONE | Added Home/batch loading skeletons, an accessible batch feedback toast, reduced-motion-aware route transitions, and top-of-page touch pull-to-sync. Reviewed 1440×900 and 360×740 screenshots; full serial Playwright suite: 29 passed, 1 desktop-only gesture skip; `npm.cmd run check`: 92 tests passed. | 90fc53e |
-| P11.5 | IN PROGRESS | Current build reports the main JavaScript chunk at 254.93 KB gzipped; below-250 KB first-load acceptance is not met. | |
+| P11.5 | DONE | Lazy-loaded feature routes, charts, PDF, and OCR engine; added an initial-static-JavaScript gzip budget guard to the production asset check. `npm.cmd run check` measured 94.15 KB gzipped (budget <250 KB), 92 unit tests passed; serial Playwright: 29 passed, 1 desktop-only gesture skip. | |
 | P12.1 | DONE | Added privacy and external-host production guards plus encrypted cache tests. Final evidence: 66 unit tests and 10 desktop/mobile e2e tests pass. | |
 | P12.2 | DONE | npm audit found no high or critical vulnerabilities; only four moderate PWA transitive glob/minimatch advisories remain. | |
 | P12.3 | DONE | README includes 2FA, branch protection, private data repo, and no-secrets guidance. | |

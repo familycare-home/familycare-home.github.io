@@ -1,11 +1,10 @@
-import { createWorker } from 'tesseract.js'
-
 export async function ocrImage(
   image: Blob,
   language = 'eng',
   onProgress?: (percent: number) => void,
 ): Promise<string> {
   void onProgress
+  const { createWorker } = await import('tesseract.js')
   const worker = await createWorker(language, undefined, {
     workerPath: '/ocr/worker.min.js',
     corePath: '/ocr',
