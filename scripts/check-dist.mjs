@@ -12,6 +12,20 @@ async function listFiles(directory) {
 
 const files = await listFiles('dist')
 const offenders = []
+const distIndex = await readFile('dist/index.html', 'utf8')
+
+if (!distIndex.includes('http-equiv="Content-Security-Policy"')) {
+  console.error('dist/index.html is missing the production Content-Security-Policy')
+  process.exit(1)
+}
+if (!distIndex.includes('<meta name="referrer" content="no-referrer">')) {
+  console.error('dist/index.html is missing the no-referrer policy')
+  process.exit(1)
+}
+if (/script-src[^"]*unsafe-inline|script-src[^"]*[^-]unsafe-eval/i.test(distIndex)) {
+  console.error('dist/index.html uses a forbidden script CSP fallback')
+  process.exit(1)
+}
 
 for (const file of files) {
   if (!/\.(html|css)$/i.test(file)) continue

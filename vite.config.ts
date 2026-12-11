@@ -1,10 +1,37 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
+
+const productionCspPlugin = (): Plugin => ({
+  name: 'familycare-production-csp',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => {
+      const csp = [
+        "default-src 'none'",
+        "script-src 'self' 'wasm-unsafe-eval'",
+        "worker-src 'self' blob:",
+        "style-src 'self'",
+        'img-src \'self\' blob: data:',
+        "font-src 'self'",
+        "connect-src 'self' https://api.github.com",
+        "manifest-src 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
+      ].join('; ')
+
+      return html.replace(
+        '</head>',
+        `    <meta http-equiv="Content-Security-Policy" content="${csp}">\n    <meta name="referrer" content="no-referrer">\n  </head>`,
+      )
+    },
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), productionCspPlugin()],
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
