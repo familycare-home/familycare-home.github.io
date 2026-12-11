@@ -39,7 +39,10 @@ Next exact step: Add the production-only CSP from Reference section 7.
 | P3.7 | DONE | Added friendly 401, 403/404, 429, and generic sync errors with unit coverage. | |
 | P3.8 | DONE | Reused the in-memory fake GitHub helper in Vitest sync tests; no network is used for e2e/unit sync. | |
 | P3.9 | BLOCKED | Requires the owner to test a real fine-grained token on the live site with fake data and confirm unreadable vault files. | |
-| P4.1 | IN PROGRESS | 3-line plan: extend new-vault recovery UI to show and verify recovery key groups; require retyping two groups. | |
+| P4.1 | DONE | Recovery key generation and retype verification helpers added. | |
+| P4.2 | DONE | Recovery key round-trip and wrong-key rejection unit tested. | |
+| P4.3 | DONE | Passphrase change re-locks the existing Vault Key and secrets. Unit tested. | |
+| P5.1 | IN PROGRESS | 3-line plan: implement multi-file add/drop screen and camera button; keep it local until later ingestion tasks. | |
 | P2.1 | DONE | Already covered by the earlier P2.1 entry. | |
 | P2.2 | TODO | | |
 | P2.3 | TODO | | |
